@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Order Management — Kottravai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26ad5554b2865c4c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#F7F2E9',
+        'earthy-brown': '#704B37',
+        'terracotta': '#B76E4D',
+        'natural-beige': '#DCC9AD',
+        'brand-plum': '#8A3286',
+        'primary': '#8A3286',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2DDEA',
+        'on-primary-container': '#380038',
+        'secondary': '#704B37',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCC9AD',
+        'on-secondary-container': '#2F1405',
+        'tertiary': '#B76E4D',
+        'on-tertiary': '#2A1205',
+        'surface': '#F7F2E9',
+        'on-surface': '#2F1405',
+        'on-surface-variant': '#704B37',
+        'surface-container-low': '#FBF8F3',
+        'surface-container': '#EDE5D7',
+        'surface-container-high': '#DCC9AD',
+        'outline': '#84755D',
+        'outline-variant': '#D7C4A8',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['46px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '400ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- SHARED HEADER SHELL -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../home/KottravaiHome.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Kottravai Home">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#704B37" stroke-width="1.25"></circle>
+            <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#8A3286" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5" stroke="#B76E4D" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.2" fill="#8A3286"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Kottravai</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../shop/ShopCatalogue.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Shop</a>
+          <a href="../recommendations/GiftRecommendations.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Corporate Gifting</a>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Create a Hamper</a>
+          <a href="../about/AboutKottravai.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">About</a>
+          <a href="../sustainability/Sustainability.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Sustainability</a>
+          <a href="../contact/Contact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search catalogue" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+          <a href="../orders/BulkOrders.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Corporate orders" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          </a>
+          <a href="../cart/SelectedGiftsCart.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Selected gifting bag" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          </a>
+          <a href="../quote/RequestQuote.html" data-component-id="button-header-cta" data-component-type="button" data-component-variant="primary" class="ml-gutter-sm inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="admin-top" class="flex-1">
+
+      <!-- HEADER -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-section-md">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">Authorized Operations · Corporate Desk</span>
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-on-surface">Admin Order Management</h1>
+          </div>
+          <a href="../orders/BulkOrders.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface border-b border-on-surface pb-gutter-xs hover:text-primary hover:border-primary whitespace-nowrap self-start sm:self-auto">
+            Customer Orders View
+          </a>
+        </div>
+      </section>
+
+      <!-- SUMMARY METRICS + FILTER BAR -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-section-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Total Bulk Orders</span>
+            <span id="stat-total" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md tabular-nums text-on-surface">4</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Pending Quote Approval</span>
+            <span id="stat-pending" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md tabular-nums text-primary">2</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">In Artisan Batching</span>
+            <span id="stat-batching" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md tabular-nums text-on-surface">1</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Dispatched</span>
+            <span id="stat-dispatched" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md tabular-nums text-on-surface">1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS MANAGEMENT TABLE -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-md pb-section-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter orders by status">
+            <button type="button" data-status-filter="All" class="admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-secondary text-on-secondary">All Orders</button>
+            <button type="button" data-status-filter="Submitted" class="admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-surface-container text-on-surface hover:bg-surface-container-high">Submitted</button>
+            <button type="button" data-status-filter="Under Review" class="admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-surface-container text-on-surface hover:bg-surface-container-high">Under Review</button>
+            <button type="button" data-status-filter="Artisan Batching" class="admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-surface-container text-on-surface hover:bg-surface-container-high">Artisan Batching</button>
+            <button type="button" data-status-filter="Dispatched" class="admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-surface-container text-on-surface hover:bg-surface-container-high">Dispatched</button>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container">
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Order &amp; Quote Ref</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Corporate Client</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Items &amp; Qty</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Quotation State</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Value</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Order Status</th>
+                <th class="py-gutter-md px-gutter-md font-label text-label-sm uppercase text-on-surface-variant">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody" class="divide-y divide-outline-variant">
+              <!-- Populated by script -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED FOOTER SHELL -->
+    <footer id="footer-contact" class="bg-secondary text-on-secondary py-section-md">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-md border-b border-outline">
+          <div class="md:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="#F7F2E9" stroke-width="1.25"></circle>
+                <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#DCC9AD" stroke-width="1.5" stroke-linejoin="round"></path>
+                <circle cx="18" cy="18" r="2.2" fill="#F7F2E9"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary">Kottravai</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container max-w-xs text-pretty">
+              Sustainable handcrafted corporate gifting and bespoke artisan hampers crafted in India.
+            </p>
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Shop</h3>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Home &amp; Living</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Textiles</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Wellness</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Eco Essentials</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Corporate Gifting</h3>
+            <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Create a Hamper</a>
+            <a href="../orders/BulkOrders.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Bulk Orders &amp; Tracking</a>
+            <a href="../quote/RequestQuote.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Request a Quote</a>
+            <a href="../about/AboutKottravai.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">About &amp; Sustainability</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Contact</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">www.kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">hello@kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">Mon–Sat, 9:30 AM – 6:30 PM IST</p>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">© 2026 Kottravai. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#admin-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Privacy Policy</a>
+            <a href="#admin-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const adminOrders = [
+      { id: 'ORD-2026-1045', quoteRef: 'QT-2026-4810', client: 'Veda Mobility Pvt Ltd', city: 'Hyderabad', items: 'Terracotta Chai Kulhad Set (45)', quoteApproved: false, total: 56250, status: 'Submitted' },
+      { id: 'ORD-2026-1044', quoteRef: 'QT-2026-4803', client: 'Kaveri FinTech', city: 'Chennai', items: 'Mindful Wellness Box (80)', quoteApproved: false, total: 113240, status: 'Under Review' },
+      { id: 'ORD-2026-1042', quoteRef: 'QT-2026-4702', client: 'Aarav Ventures', city: 'Bengaluru', items: 'Festive Woven Hamper (60)', quoteApproved: true, total: 136800, status: 'Artisan Batching' },
+      { id: 'ORD-2026-1038', quoteRef: 'QT-2026-4655', client: 'Sahyadri Advisory', city: 'Mumbai', items: 'Executive Eco Desk Kit (120)', quoteApproved: true, total: 178200, status: 'Dispatched' }
+    ];
+
+    let activeFilter = 'All';
+
+    function renderAdminTable() {
+      const filtered = activeFilter === 'All' ? adminOrders : adminOrders.filter(o => o.status === activeFilter);
+      document.getElementById('stat-total').textContent = adminOrders.length;
+      document.getElementById('stat-pending').textContent = adminOrders.filter(o => !o.quoteApproved).length;
+      document.getElementById('stat-batching').textContent = adminOrders.filter(o => o.status === 'Artisan Batching').length;
+      document.getElementById('stat-dispatched').textContent = adminOrders.filter(o => o.status === 'Dispatched').length;
+
+      const tbody = document.getElementById('admin-orders-tbody');
+      tbody.innerHTML = filtered.map(o => `
+        <tr class="hover:bg-surface transition-colors">
+          <td class="py-gutter-md px-gutter-md">
+            <div class="font-mono text-mono-sm tabular-nums text-on-surface">${o.id}</div>
+            <div class="font-mono text-mono-sm tabular-nums text-on-surface-variant">${o.quoteRef}</div>
+          </td>
+          <td class="py-gutter-md px-gutter-md">
+            <div class="font-title text-title-md text-on-surface">${o.client}</div>
+            <div class="font-body text-body-sm text-on-surface-variant">${o.city}</div>
+          </td>
+          <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface">${o.items}</td>
+          <td class="py-gutter-md px-gutter-md">
+            <span class="font-label text-label-sm uppercase px-gutter-sm py-0.5 rounded-sm ${o.quoteApproved ? 'bg-surface-container text-on-surface' : 'bg-primary-container text-on-primary-container'}">
+              ${o.quoteApproved ? 'Business-Approved' : 'Estimated'}
+            </span>
+          </td>
+          <td class="py-gutter-md px-gutter-md font-label text-label-md tabular-nums text-on-surface">₹${o.total.toLocaleString('en-IN')}</td>
+          <td class="py-gutter-md px-gutter-md">
+            <select data-order-id="${o.id}" class="status-select px-gutter-sm py-1 bg-surface border border-outline-variant rounded-sm font-body text-body-sm text-on-surface focus:border-primary">
+              ${['Submitted', 'Under Review', 'Artisan Batching', 'Dispatched'].map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-gutter-md px-gutter-md">
+            ${!o.quoteApproved
+              ? `<button type="button" data-approve-id="${o.id}" class="approve-quote-btn font-label text-label-md text-primary hover:underline whitespace-nowrap">Approve Final Quote</button>`
+              : `<span class="font-body text-body-sm text-on-surface-variant">Finalized</span>`
+            }
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const order = adminOrders.find(x => x.id === e.target.dataset.orderId);
+          if (order) { order.status = e.target.value; renderAdminTable(); }
+        });
+      });
+
+      document.querySelectorAll('.approve-quote-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const order = adminOrders.find(x => x.id === e.target.dataset.approveId);
+          if (order) { order.quoteApproved = true; if (order.status === 'Submitted') order.status = 'Under Review'; renderAdminTable(); }
+        });
+      });
+    }
+
+    document.querySelectorAll('.admin-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.statusFilter;
+        document.querySelectorAll('.admin-filter-btn').forEach(b => {
+          const active = b.dataset.statusFilter === activeFilter;
+          b.className = `admin-filter-btn px-gutter-md py-gutter-xs rounded-sm font-label text-label-md ${active ? 'bg-secondary text-on-secondary' : 'bg-surface-container text-on-surface hover:bg-surface-container-high'}`;
+        });
+        renderAdminTable();
+      });
+    });
+
+    renderAdminTable();
+  </script>
+
+
+
+</body></html>

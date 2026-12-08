@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gift Recommendation Engine — Kottravai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26ad5554b2865c4c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#F7F2E9',
+        'earthy-brown': '#704B37',
+        'terracotta': '#B76E4D',
+        'natural-beige': '#DCC9AD',
+        'brand-plum': '#8A3286',
+        'primary': '#8A3286',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2DDEA',
+        'on-primary-container': '#380038',
+        'secondary': '#704B37',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCC9AD',
+        'on-secondary-container': '#2F1405',
+        'tertiary': '#B76E4D',
+        'on-tertiary': '#2A1205',
+        'surface': '#F7F2E9',
+        'on-surface': '#2F1405',
+        'on-surface-variant': '#704B37',
+        'surface-container-low': '#FBF8F3',
+        'surface-container': '#EDE5D7',
+        'surface-container-high': '#DCC9AD',
+        'outline': '#84755D',
+        'outline-variant': '#D7C4A8',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['46px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '400ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- SHARED HEADER SHELL -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../home/KottravaiHome.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Kottravai Home">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#704B37" stroke-width="1.25"></circle>
+            <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#8A3286" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5" stroke="#B76E4D" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.2" fill="#8A3286"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Kottravai</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../shop/ShopCatalogue.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Shop</a>
+          <a href="#rec-top" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-primary border-b border-primary pb-0.5 whitespace-nowrap">Corporate Gifting</a>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Create a Hamper</a>
+          <a href="../about/AboutKottravai.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">About</a>
+          <a href="../sustainability/Sustainability.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Sustainability</a>
+          <a href="../contact/Contact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search catalogue" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+          <a href="../orders/BulkOrders.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Corporate orders" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          </a>
+          <a href="../cart/SelectedGiftsCart.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Selected gifting bag" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          </a>
+          <a href="../quote/RequestQuote.html" data-component-id="button-header-cta" data-component-type="button" data-component-variant="primary" class="ml-gutter-sm inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="rec-top" class="flex-1">
+
+      <!-- EDITORIAL HEADER -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-section-md">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Intelligent Gifting Assistant</span>
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
+              Find Gifts Matched to Your Brief
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Share your occasion, budget, quantity, and material priorities. Our Python recommendation service scores our live catalogue using transparent weighted attribute matching and explains every match.
+            </p>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-sm px-gutter-md py-gutter-sm flex items-center gap-gutter-sm shrink-0 self-start lg:self-auto">
+            <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Model: Weighted Attribute &amp; Budget Matcher v1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12-COLUMN REQUIREMENTS INPUT + RANKED RECOMMENDATIONS -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- LEFT 4 COLUMNS: CUSTOMER REQUIREMENTS -->
+          <aside class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="border-b border-outline-variant pb-gutter-md flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Gifting Brief</h2>
+              <button type="button" id="reset-brief-btn" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Reset</button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Gifting Occasion</span>
+                <select id="rec-occasion" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Employee Onboarding">Employee Onboarding</option>
+                  <option value="Client Appreciation" selected>Client Appreciation</option>
+                  <option value="Festive Gifting">Festive Gifting</option>
+                  <option value="Corporate Events">Corporate Events &amp; Conferences</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Budget per Gift (INR)</span>
+                  <span id="rec-budget-display" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-primary">₹1,800</span>
+                </div>
+                <input id="rec-budget" type="range" min="800" max="3000" step="100" value="1800" class="w-full accent-primary">
+                <div class="flex justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                  <span>₹800</span>
+                  <span>₹3,000</span>
+                </div>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Required Quantity</span>
+                <input id="rec-qty" type="number" min="15" max="1000" value="50" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Recipient Type</span>
+                <select id="rec-recipient" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Leadership &amp; VIP Clients" selected>Leadership &amp; VIP Clients</option>
+                  <option value="New Hires">New Hires &amp; Remote Teams</option>
+                  <option value="All-Hands Employees">All-Hands Employees</option>
+                  <option value="Event Attendees">Event &amp; Conference Guests</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Product Category Preference</span>
+                <select id="rec-category" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Any">Open to All Categories</option>
+                  <option value="Home &amp; Living">Home &amp; Living</option>
+                  <option value="Textiles">Textiles</option>
+                  <option value="Wellness">Wellness</option>
+                  <option value="Eco Essentials">Eco Essentials</option>
+                  <option value="Corporate Gifts">Corporate Gifts &amp; Hampers</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sustainability Priority</span>
+                <select id="rec-sustainability" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Plastic-Free">Plastic-Free Packaging &amp; Zero-Waste</option>
+                  <option value="Handcrafted Natural" selected>Handcrafted Clay, Cane &amp; Natural Fibers</option>
+                  <option value="Organic Cotton">Unbleached Organic Textiles</option>
+                  <option value="Upcycled Paper">Tree-Free Cotton-Rag &amp; Bamboo</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Customization Requirement</span>
+                <select id="rec-custom" class="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="Logo Belly Band" selected>Custom Kraft Belly Band + Logo</option>
+                  <option value="Greeting Card">Printed Corporate Greeting Card</option>
+                  <option value="Wooden Tag">Engraved Wooden Brand Tag</option>
+                  <option value="None">No Branding Required</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-outline-variant">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Recommendations re-rank automatically as you adjust any criterion. Weights: Budget fit (35%), Material &amp; Sustainability (25%), Occasion &amp; Recipient (25%), MOQ &amp; Branding (15%).
+              </p>
+            </div>
+          </aside>
+
+          <!-- RIGHT 8 COLUMNS: RANKED RECOMMENDATIONS -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+              <div>
+                <h2 data-design-text-token="headline-lg" class="font-editorial text-headline-lg-mobile md:text-headline-lg font-normal text-on-surface">
+                  Ranked <em class="italic font-normal">Matches</em> for Your Team
+                </h2>
+                <p id="rec-summary-line" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">
+                  Showing top matches for Client Appreciation · 50 units · up to ₹1,800/gift
+                </p>
+              </div>
+              <a href="../create-hamper/CreateHamperBuilder.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap self-start sm:self-auto">
+                <span data-design-text-token="label-lg">Combine in Hamper</span>
+              </a>
+            </div>
+
+            <div id="rec-results" class="flex flex-col gap-gutter-lg">
+              <!-- Populated dynamically by weighted matching script -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED FOOTER SHELL -->
+    <footer id="footer-contact" class="bg-secondary text-on-secondary py-section-md">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-md border-b border-outline">
+          <div class="md:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="#F7F2E9" stroke-width="1.25"></circle>
+                <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#DCC9AD" stroke-width="1.5" stroke-linejoin="round"></path>
+                <circle cx="18" cy="18" r="2.2" fill="#F7F2E9"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary">Kottravai</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container max-w-xs text-pretty">
+              Sustainable handcrafted corporate gifting and bespoke artisan hampers crafted in India.
+            </p>
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Shop</h3>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Home &amp; Living</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Textiles</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Wellness</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Eco Essentials</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Corporate Gifting</h3>
+            <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Create a Hamper</a>
+            <a href="../orders/BulkOrders.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Bulk Orders &amp; Tracking</a>
+            <a href="../quote/RequestQuote.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Request a Quote</a>
+            <a href="../about/AboutKottravai.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">About &amp; Sustainability</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Contact</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">www.kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">hello@kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">Mon–Sat, 9:30 AM – 6:30 PM IST</p>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">© 2026 Kottravai. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="../admin/AdminOrders.html" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Admin Portal</a>
+            <a href="#rec-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="dd390efd7fdb93d9===../../images/cat_home_living.jpg|||de08f9032bdf3369===../../images/cat_textiles.jpg|||dd030f3733695e2f===../../images/cat_wellness.jpg|||835c01bf4086ef88===../../images/cat_eco_essentials.jpg|||915ee0281699e436===../../images/cat_corporate_gifts.jpg|||892ee417cda0275a===../../images/hero_tile_craft.jpg|||7bb57a732b4aedda===../../images/hero_tile_hamper.jpg|||ae65396b9f94914c===../../images/hamper_builder_flatlay.jpg">
+    const CATALOGUE = [
+      {
+        id: 'kulhad-set',
+        name: 'Terracotta Chai Kulhad Set',
+        category: 'Home & Living',
+        price: 1250,
+        moq: 25,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3VKKw074OiL6ebrq6el5ttbYONJ8-hcejIaMMrPA7f16V94Pr8I5so4e8pIJ7M_wwLZh9ylawZEmRT6vYcMBHzq43LZ2ubSjJLWaEKq5ptcZl8wLN-HdFtrqGT_Pgov5eGnsCzrEl56ldl51_D9EvDrgqeqF94xGXEZD2wIV3gWajhbHEs61Czf-5oMp-K_MCLX2Zd47dCLhYsUSqnhOxAD5Oiha-5xJyAvQRWvH3MPI-59UUZAE6K5w',
+        occasions: ['Client Appreciation', 'Festive Gifting', 'Employee Onboarding'],
+        recipients: ['Leadership & VIP Clients', 'All-Hands Employees'],
+        sustainability: ['Handcrafted Natural', 'Plastic-Free'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        desc: 'Four hand-thrown clay cups with a woven palm-leaf serving tray.'
+      },
+      {
+        id: 'runner-set',
+        name: 'Handloom Table Runner Set',
+        category: 'Textiles',
+        price: 1850,
+        moq: 20,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAhgKfI9z-FatQo_IXwaP5y3rIi9WpLMRr4ZeaoDbylSt9s6egaHt9pWa1oNbFb3rFz-16lsI_I-1pYQncIOmDxq6oAwvu_nC7LNwSiS5TotBkQuWq-Y1cEquctRK52OdanZo52qo4Iok-RXO_EOXoDUiXtgOKUZieFQFYg2isU1LrL10ttPJCeqGtYi8r5udbMnGutjpmmI5Pkzza-EMqZCrCEiebzB--1FRe3PHBV6OdOPwYrRw',
+        occasions: ['Client Appreciation', 'Festive Gifting'],
+        recipients: ['Leadership & VIP Clients'],
+        sustainability: ['Organic Cotton', 'Plastic-Free'],
+        customization: ['Logo Belly Band', 'Greeting Card'],
+        desc: 'Unbleached organic cotton runner paired with four natural-dyed napkins.'
+      },
+      {
+        id: 'wellness-box',
+        name: 'Mindful Wellness Box',
+        category: 'Wellness',
+        price: 1490,
+        moq: 25,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAy-I-jKM3-aGfbmS3DnK_FmfmvrSzWYS3Gv3t_iL5gSdViFT2MuhDtKuHIKP9q3vhzT6squUOOIT6EDnQ9qhV586PpZa1bvXmuu84Rp_E26xE3Bp0mOVYc1D_FaH4uyVCZd39CIAAR9gqWFEo6EUB6g8vEhY2N7Ny7msLKtWHkz4MbTullW28-k83FI4KHO46ARZlxF9ET32F73paqvrc0phDuW0pgvGlHpHVxN5987MikbMts',
+        occasions: ['Employee Onboarding', 'Client Appreciation', 'Festive Gifting'],
+        recipients: ['New Hires', 'All-Hands Employees', 'Leadership & VIP Clients'],
+        sustainability: ['Plastic-Free', 'Handcrafted Natural'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        desc: 'Cold-processed herbal soaps, clay oil diffuser, and solid brass holder.'
+      },
+      {
+        id: 'desk-kit',
+        name: 'Executive Eco Desk Kit',
+        category: 'Eco Essentials',
+        price: 1650,
+        moq: 30,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrB3UetUQo0GdGqulvjeowQjA4yudRaTI2lp4zJ4F2_5GMwx2r681w_NTdliObqL26jY3o4xIzF-gQsqrE7Bn83A18jVnHWcs_JptItzYTt8bNSZOJIuX5GO0uWt5LCxW91JknfE07sLPzVDP9ykCHGZfQZ2FmO6BtnsLDXjMFyvEaesRYWvB6PY7wo0Qunl6XVt2sej7w5t1ZyUPdqNELr767dA95FFok7rr_5bUrNJFvN9ZubIWrlxjPD9YA',
+        occasions: ['Employee Onboarding', 'Corporate Events', 'Client Appreciation'],
+        recipients: ['New Hires', 'All-Hands Employees', 'Event Attendees'],
+        sustainability: ['Upcycled Paper', 'Plastic-Free'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        desc: 'Bamboo desk organizer, cotton-rag handmade journal, and solid brass pen.'
+      },
+      {
+        id: 'festive-hamper',
+        name: 'Festive Woven Hamper',
+        category: 'Corporate Gifts',
+        price: 2400,
+        moq: 25,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrA9cq1KpYX5Arkztz11r_anItjcbu0wH0-Rjdf-rHmE8G7oEkA8Zfg5RxKGC5Y45FQEs2nZ3ROKfF6qu_7SwcNbTm2VPM1LHLYdU8cxXjha4BCdn4nI3oNxLcYbYiIlRWgbG0xQq7mkpPllASi16VixmDZbjtuCN333PxR51vsKMxngLOzcNp1lBfRTpj7mwAD5s18bVSrEYNFYFqLGQUCAy8dIdrz09kDHJpnWnJEv67XEa3azSkh4WaKIIvFG',
+        occasions: ['Festive Gifting', 'Client Appreciation'],
+        recipients: ['Leadership & VIP Clients', 'All-Hands Employees'],
+        sustainability: ['Handcrafted Natural', 'Plastic-Free', 'Organic Cotton'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        desc: 'Woven palm-leaf box with brass diyas, artisanal tea tin, and cotton runner.'
+      },
+      {
+        id: 'desk-planter',
+        name: 'Terracotta Desk Planter',
+        category: 'Home & Living',
+        price: 780,
+        moq: 30,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrDACDSZooGKCQOegKlc27DcaOmumLaLpkA-lZfNavELCGCuWxgpWWWDAfWPbxVyuoeQB416itc4DdEG87_Jal1jhhEnUiMntKe2sQQUYo6H_msoLDXBkcFl93bg39V5aRNG2HHwSDwpMX-aLliuqZWD63UcSA_lX0oao3AU2PAXpjodkvdMoJydBqvVo0Pq1iT5eyFOw89z6JZ0ZlrKIAo3jM_yyIukq9RJDPWlD0MbSKmovWxKD7mnUgc',
+        occasions: ['Corporate Events', 'Employee Onboarding'],
+        recipients: ['Event Attendees', 'New Hires', 'All-Hands Employees'],
+        sustainability: ['Handcrafted Natural', 'Plastic-Free'],
+        customization: ['Greeting Card', 'Wooden Tag'],
+        desc: 'Unfinished raw clay planter thrown on a traditional potter wheel.'
+      },
+      {
+        id: 'client-welcome',
+        name: 'Client Welcome Edition',
+        category: 'Corporate Gifts',
+        price: 2150,
+        moq: 20,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCUfI_uP7K3gpBE1OBS6HU8oOCTepNj_0d3V58Xg1zWNK95UPPRqptGS92WQk9KzQr-sQD0JGid_cO9BbP6mWw-62DRjb6Y2W_YzQ4g7rL-v-4hJ0Sy088j9Sqtn3rIXNxp482QcnP4sotFuMk75DtYRNfH2oRbcimgcfmq9zV7jVLK9wTM5mH9xYEqjiTqsza09M1dNofIY3lrfBlj5t8Te-C1TIz1XKF03pV2m0S9glZv6cRWQT7H95Mh',
+        occasions: ['Client Appreciation', 'Employee Onboarding'],
+        recipients: ['Leadership & VIP Clients', 'New Hires'],
+        sustainability: ['Handcrafted Natural', 'Organic Cotton', 'Plastic-Free'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        desc: 'Woven cane presentation box with ceramic mugs and handloom towel.'
+      },
+      {
+        id: 'artisan-studio',
+        name: 'Artisan Studio Set',
+        category: 'Eco Essentials',
+        price: 1350,
+        moq: 25,
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAVlDZ_CWyLU_tM4ELwmGwFJMuz2un9Hv7Hngib3QX0ZzEs7YsVYEvWH2hKoC08L9Y2weiFuRtYA9vGbHWUGE-1vCk82_k1TLu9vlOaJ20n2hbd78O46nS9ujZtyW9GygIkPu-GAd1r0BqfiAjCEKzmyeYDOdl_ZbI9ycb1hfVBBo8-f6iIJFJxu6TM8rMq4Pzs1DhYwj1MAMAZZXrSbcZNzkq0QxGgKbLAiTG28mOW7C6ixCyCX596MfbnEnBXQJxg',
+        occasions: ['Employee Onboarding', 'Corporate Events', 'Client Appreciation'],
+        recipients: ['New Hires', 'Event Attendees', 'All-Hands Employees'],
+        sustainability: ['Handcrafted Natural', 'Plastic-Free', 'Upcycled Paper'],
+        customization: ['Logo Belly Band', 'Greeting Card'],
+        desc: 'Cane serving tray, unbleached linen pouch, and soy wax candle.'
+      }
+    ];
+
+    function scoreProduct(p, brief) {
+      let score = 0;
+      const reasons = [];
+
+      // 1. Budget fit (35 pts)
+      if (p.price <= brief.budget) {
+        score += 35;
+        reasons.push(`Within ₹${brief.budget.toLocaleString('en-IN')} budget (₹${p.price.toLocaleString('en-IN')})`);
+      } else if (p.price <= brief.budget * 1.2) {
+        score += 18;
+        reasons.push(`Slightly above target budget at ₹${p.price.toLocaleString('en-IN')}`);
+      } else {
+        reasons.push(`Above ₹${brief.budget.toLocaleString('en-IN')} budget`);
+      }
+
+      // 2. Sustainability & Material match (25 pts)
+      if (p.sustainability.includes(brief.sustainability)) {
+        score += 25;
+        reasons.push(`Matches ${brief.sustainability} priority`);
+      } else {
+        score += 8;
+      }
+
+      // 3. Occasion & Recipient & Category (25 pts)
+      let contextPts = 0;
+      if (p.occasions.includes(brief.occasion)) {
+        contextPts += 10;
+        reasons.push(`Suited for ${brief.occasion}`);
+      }
+      if (p.recipients.includes(brief.recipient)) {
+        contextPts += 8;
+      }
+      if (brief.category === 'Any' || p.category === brief.category) {
+        contextPts += 7;
+      }
+      score += contextPts;
+
+      // 4. MOQ & Customization (15 pts)
+      if (brief.qty >= p.moq) {
+        score += 8;
+        reasons.push(`Meets MOQ ${p.moq} for ${brief.qty} units`);
+      } else {
+        reasons.push(`Requires MOQ ${p.moq} (selected ${brief.qty})`);
+      }
+
+      if (brief.custom === 'None' || p.customization.includes(brief.custom)) {
+        score += 7;
+        if (brief.custom !== 'None') reasons.push(`Supports ${brief.custom}`);
+      }
+
+      return { product: p, score: Math.min(100, score), reasons };
+    }
+
+    function renderRecommendations() {
+      const brief = {
+        occasion: document.getElementById('rec-occasion').value,
+        budget: Number(document.getElementById('rec-budget').value),
+        qty: Number(document.getElementById('rec-qty').value) || 25,
+        recipient: document.getElementById('rec-recipient').value,
+        category: document.getElementById('rec-category').value,
+        sustainability: document.getElementById('rec-sustainability').value,
+        custom: document.getElementById('rec-custom').value
+      };
+
+      document.getElementById('rec-budget-display').textContent = '₹' + brief.budget.toLocaleString('en-IN');
+      document.getElementById('rec-summary-line').textContent =
+        `Showing ranked matches for ${brief.occasion} · ${brief.qty} units · up to ₹${brief.budget.toLocaleString('en-IN')}/gift`;
+
+      const ranked = CATALOGUE.map(p => scoreProduct(p, brief))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      const container = document.getElementById('rec-results');
+      container.innerHTML = ranked.map((item, idx) => `
+        <article class="bg-surface-container-low border border-outline-variant rounded-sm overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-4 aspect-[4/3] md:aspect-auto bg-surface-container overflow-hidden">
+            <img src="${item.product.img}" alt="${item.product.name}" class="w-full h-full object-cover">
+          </div>
+          <div class="md:col-span-8 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">#${idx + 1} · ${item.product.category}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums bg-primary-container text-on-primary-container px-gutter-sm py-0.5 rounded-sm">${item.score}% Match</span>
+              </div>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">${item.product.name}</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${item.product.desc}</p>
+            </div>
+
+            <div class="bg-surface border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Why This Matches</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">${item.reasons.join(' · ')}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">
+                ₹${item.product.price.toLocaleString('en-IN')} / unit · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ ${item.product.moq}</span>
+              </span>
+              <div class="flex items-center gap-gutter-md">
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-on-surface hover:text-primary underline">Inspect Details</a>
+                <a href="../quote/RequestQuote.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container whitespace-nowrap">
+                  <span data-design-text-token="label-lg">Estimate Quote</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    ['rec-occasion', 'rec-budget', 'rec-qty', 'rec-recipient', 'rec-category', 'rec-sustainability', 'rec-custom']
+      .forEach(id => document.getElementById(id).addEventListener('input', renderRecommendations));
+
+    document.getElementById('reset-brief-btn').addEventListener('click', () => {
+      document.getElementById('rec-occasion').value = 'Client Appreciation';
+      document.getElementById('rec-budget').value = '1800';
+      document.getElementById('rec-qty').value = '50';
+      document.getElementById('rec-recipient').value = 'Leadership & VIP Clients';
+      document.getElementById('rec-category').value = 'Any';
+      document.getElementById('rec-sustainability').value = 'Handcrafted Natural';
+      document.getElementById('rec-custom').value = 'Logo Belly Band';
+      renderRecommendations();
+    });
+
+    renderRecommendations();
+  </script>
+
+
+
+</body></html>

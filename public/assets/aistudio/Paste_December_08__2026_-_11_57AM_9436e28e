@@ -1,0 +1,998 @@
+# KOTTRAVAI — COMPLETE AI-POWERED CORPORATE GIFTING PLATFORM
+
+Build a complete, functional, responsive, production-oriented web application for Kottravai, a premium sustainable B2B corporate gifting platform.
+
+This project is based on the official CS-04 company-sponsored problem statement.
+
+The application must implement all four core requirements:
+
+1. AI-powered sustainable product recommendations based on customer requirements.
+2. Customized hamper creation by combining different products.
+3. Automated quotation generation based on product selection, quantities and pricing.
+4. Bulk order placement and management for corporate clients.
+
+IMPORTANT: This is a complete application development task, not just a website design task or static frontend prototype.
+
+Use the imported Google Stitch designs as the primary visual reference. Build the application from scratch while maintaining the approved Kottravai design identity.
+
+==================================================
+1. PROJECT OBJECTIVE
+==================================================
+
+Kottravai is an intelligent B2B corporate gifting platform that simplifies corporate gifting through sustainable product discovery, personalized hamper creation, automated quotations and bulk order management.
+
+The target customers include:
+
+- Companies and businesses.
+- HR and employee engagement teams.
+- Corporate procurement departments.
+- Event organizers.
+- Businesses looking for employee and client gifting solutions.
+
+The platform should provide a complete journey:
+
+Customer requirements
+→ AI product recommendations
+→ Product selection
+→ Customized hamper creation
+→ Automated quotation
+→ Bulk order request
+→ Order management.
+
+The platform must be designed primarily for corporate customers rather than ordinary individual ecommerce shoppers.
+
+==================================================
+2. DESIGN REFERENCES AND HYBRID VISUAL DIRECTION
+==================================================
+
+Combine the following three visual references into one distinctive Kottravai design system.
+
+A. HOUSE OF LOCALS
+Reference: https://houseoflocals.in/
+
+Use inspiration from:
+
+- Authentic artisan photography.
+- Large cinematic lifestyle images.
+- Asymmetrical image arrangements.
+- Warm earthy visual compositions.
+- Human-centered product storytelling.
+- Immersive image-led sections.
+- Craftsmanship-focused storytelling.
+
+B. GOODEE
+Reference: https://www.goodeeworld.com/
+
+Use inspiration from:
+
+- Clean navigation.
+- Structured product discovery.
+- Generous whitespace.
+- Minimal product cards.
+- Clear category organization.
+- Elegant content hierarchy.
+- Sustainability and maker storytelling.
+
+C. GOOD EARTH INDIA
+Reference: https://www.goodearth.in/
+
+Use inspiration selectively from:
+
+- Elegant product showcases.
+- Warm cream backgrounds.
+- Spacious product sections.
+- Centered editorial headings.
+- Large product photography.
+- Refined typography in selected areas.
+
+IMPORTANT:
+
+Do not copy these websites.
+
+Combine their visual characteristics into one consistent Kottravai identity.
+
+The final website should feel like a premium sustainable lifestyle brand with the functionality of an intelligent corporate gifting platform.
+
+==================================================
+3. BRAND IDENTITY AND DESIGN SYSTEM
+==================================================
+
+Preserve the existing Kottravai logo and brand identity.
+
+COLOUR PALETTE:
+
+- Warm ivory / cream: #F7F2E9
+- Earthy brown: #704B37
+- Terracotta: #B76E4D
+- Natural beige: #DCC9AD
+- Deep plum: #8A3286
+
+Use plum selectively for important actions and highlights. Do not make the entire website purple.
+
+TYPOGRAPHY:
+
+Preserve the typography established in the Google Stitch designs.
+
+- Newsreader: Primary hero headings and most major headings.
+- DM Sans: Body text, navigation, buttons, product information and general UI.
+
+Selective typography variation:
+
+Introduce a complementary elegant editorial serif style inspired by Good Earth only for selected storytelling headings, special phrases and editorial highlights.
+
+Do not replace the entire existing typography system.
+
+DESIGN CHARACTERISTICS:
+
+- Premium.
+- Natural.
+- Elegant.
+- Editorial.
+- Authentic.
+- Modern.
+- Professional.
+- Human-designed.
+
+AVOID:
+
+- Generic AI-generated website aesthetics.
+- Excessive rounded cards.
+- Glassmorphism.
+- Unnecessary gradients.
+- Generic SaaS dashboard layouts.
+- Excessive decorative icons.
+- Unnecessary animations.
+- Artificial-looking photography.
+- Repetitive layouts across every section.
+
+==================================================
+4. VISUAL EXPERIENCE, IMAGES AND ANIMATIONS
+==================================================
+
+Visual storytelling is a major part of Kottravai.
+
+Do not simply place ordinary product cards on every page.
+
+Implement the hybrid visual experience inspired by House of Locals, GOODEE and selected Good Earth sections.
+
+A. CINEMATIC HOMEPAGE HERO
+
+Create an immersive editorial hero containing:
+
+- One large primary artisan or product image.
+- Smaller supporting images arranged around the main image.
+- Asymmetrical image composition.
+- Elegant headline and concise description.
+- Minimal primary and secondary CTAs.
+- Subtle image entrance animations.
+- Smooth transitions.
+
+B. EDITORIAL IMAGE TRANSITIONS
+
+Implement:
+
+- Smooth scroll-based image reveals.
+- Subtle hover zoom.
+- Different image sizes and aspect ratios.
+- Carefully arranged image compositions.
+- Natural transitions between sections.
+- Text and photography arranged like a premium editorial magazine.
+
+C. PREMIUM PRODUCT SHOWCASE
+
+Implement:
+
+- Large product photography.
+- Horizontal product carousels where appropriate.
+- Smooth carousel interactions.
+- Minimal product information.
+- Clean product grids.
+- Elegant category labels.
+- Subtle image hover effects.
+
+D. ARTISAN STORYTELLING
+
+Implement:
+
+- Large authentic artisan and lifestyle photographs.
+- Editorial text-and-image compositions.
+- Gentle scroll reveals.
+- Subtle parallax effects only where useful.
+- Meaningful storytelling about craftsmanship and gifting.
+
+E. PRODUCT DETAILS
+
+Implement:
+
+- Interactive product image galleries.
+- Smooth image transitions.
+- Responsive product image layouts.
+- Clear product information.
+- Subtle hover interactions.
+
+F. HAMPER BUILDER
+
+Implement:
+
+- Visually engaging product selection.
+- Smooth add/remove transitions.
+- Clear selected-product summaries.
+- Dynamic quantity and price updates.
+- Responsive interactions.
+
+ANIMATION TECHNOLOGY:
+
+Use Framer Motion or lightweight CSS animations.
+
+Possible effects:
+
+- Scroll reveal animations.
+- Image hover transformations.
+- Smooth page transitions.
+- Horizontal product carousels.
+- Gentle parallax.
+- Hero image reveals.
+
+Do not animate every element.
+
+Respect reduced-motion accessibility preferences and optimize animations for mobile performance.
+
+==================================================
+5. IMAGE AND MEDIA REQUIREMENTS
+==================================================
+
+Use four types of visual assets:
+
+1. Authentic artisan photography for brand storytelling.
+2. Genuine Kottravai product photographs for the catalogue.
+3. Lifestyle photography for the homepage and collections.
+4. Close-up photography for materials, textures and craftsmanship.
+
+IMPORTANT:
+
+- Prefer genuine Kottravai photographs wherever available.
+- Preserve the original Kottravai logo.
+- Do not misrepresent real products using unrelated generated images.
+- Do not invent artisan stories or product origins.
+- Do not invent sustainability certifications.
+- Use temporary placeholders only when actual assets are unavailable.
+- Clearly identify placeholder catalogue images.
+- Optimize image sizes and loading performance.
+- Use video only where it improves the experience.
+
+==================================================
+6. COMPLETE WEBSITE PAGES
+==================================================
+
+Build all the following pages.
+
+PAGE 1 — HOMEPAGE
+
+Use the approved Stitch homepage as the primary reference.
+
+Sections:
+
+1. Header and navigation.
+2. Cinematic hybrid hero.
+3. Brand benefits and value propositions.
+4. Shop by Category.
+5. Featured Collections.
+6. Artisan and product storytelling.
+7. About Kottravai.
+8. Custom Hamper promotion.
+9. Corporate Gifting section.
+10. Sustainability section.
+11. Final CTA.
+12. Footer.
+
+Suggested hero copy:
+
+"Gifts with meaning. Made to be remembered."
+
+Description:
+
+"Thoughtfully curated sustainable gifts for teams, clients and moments that matter."
+
+Primary CTA: Explore the Collection.
+
+Secondary CTA: Corporate Gifting.
+
+Keep the homepage visually rich but uncluttered.
+
+PAGE 2 — SHOP / PRODUCT DISCOVERY
+
+Features:
+
+- Complete product catalogue.
+- Product categories.
+- Search.
+- Category filters.
+- Sorting.
+- Product cards.
+- Product images.
+- Product descriptions.
+- Prices.
+- Minimum order quantities.
+- Availability information.
+- Product detail navigation.
+- AI recommendation entry point.
+
+Possible categories:
+
+- Home & Living.
+- Textiles.
+- Wellness.
+- Eco Essentials.
+- Corporate Gifts.
+
+Use actual catalogue categories wherever available.
+
+PAGE 3 — PRODUCT DETAILS
+
+Features:
+
+- Multiple product images.
+- Product description.
+- Materials and specifications.
+- Product price.
+- Minimum order quantity.
+- Quantity selector.
+- Available customization options.
+- Add to selected gifts / hamper.
+- Request bulk quotation.
+- Related products.
+- AI-suggested complementary products where appropriate.
+
+Product information must come from the database.
+
+PAGE 4 — AI PRODUCT RECOMMENDATION
+
+This is one of the most important features of the project.
+
+Build a dedicated AI-powered recommendation experience.
+
+Collect customer requirements:
+
+- Gifting occasion.
+- Budget per gift.
+- Required quantity.
+- Recipient type.
+- Product preferences.
+- Sustainability preferences.
+- Customization requirements.
+- Preferred product categories.
+
+The AI recommendation engine must:
+
+1. Analyse the submitted requirements.
+2. Retrieve matching products from the actual product catalogue.
+3. Evaluate budget compatibility.
+4. Consider required quantities and minimum order quantities.
+5. Consider sustainability attributes.
+6. Rank products according to relevance.
+7. Explain why each product is recommended.
+8. Allow customers to modify their requirements.
+9. Update recommendations when requirements change.
+10. Allow recommended products to be added to the hamper.
+
+Display recommendations using attractive product cards.
+
+Each recommendation should include:
+
+- Product image.
+- Product name.
+- Price.
+- Relevant product attributes.
+- Sustainability information supported by product data.
+- Recommendation explanation.
+- Add to hamper action.
+
+Do not recommend unavailable or incompatible products as suitable.
+
+PAGE 5 — CUSTOM HAMPER BUILDER
+
+Create a complete interactive multi-step hamper creation experience.
+
+STEP 1: OCCASION AND PRESENTATION
+
+Options may include:
+
+- Employee Welcome.
+- Client Appreciation.
+- Festive Gifting.
+- Corporate Events.
+- Other supported occasions.
+
+Allow customers to choose available packaging options.
+
+STEP 2: SELECT HANDCRAFTED PRODUCTS
+
+Allow customers to:
+
+- Browse product categories.
+- View product images.
+- Select multiple products.
+- Choose quantities.
+- View prices.
+- Check minimum order quantities.
+- Receive relevant AI product suggestions.
+
+STEP 3: PERSONALIZATION
+
+Support customization options where available:
+
+- Kraft belly bands.
+- Wooden tags.
+- Seed-paper cards.
+- Custom messages.
+- Corporate branding.
+- Supported packaging options.
+
+STEP 4: HAMPER SUMMARY
+
+Display:
+
+- Selected products.
+- Product quantities.
+- Individual prices.
+- Packaging selections.
+- Estimated total.
+- Edit and remove actions.
+- Clear quotation CTA.
+
+STEP 5: REQUEST QUOTATION
+
+Collect required company and delivery details and submit the hamper enquiry.
+
+Keep the experience visually engaging and easy to use.
+
+Do not invent customization options that Kottravai cannot fulfil.
+
+PAGE 6 — CORPORATE GIFTING
+
+Create a dedicated B2B corporate gifting page.
+
+Include:
+
+- Corporate gifting introduction.
+- Employee gifting.
+- Client appreciation.
+- Festive gifting.
+- Event gifting.
+- Bulk gifting solutions.
+- Custom hamper options.
+- Corporate branding where supported.
+- Request a Quote CTA.
+
+PAGE 7 — CORPORATE QUOTATION REQUEST
+
+Create a complete quotation request workflow.
+
+Collect:
+
+- Company name.
+- Contact person.
+- Business email.
+- Phone number.
+- Gifting occasion.
+- Selected products or hamper.
+- Required quantity.
+- Budget per gift.
+- Delivery location.
+- Expected delivery date.
+- Customization requirements.
+- Additional notes.
+
+Implement:
+
+- Form validation.
+- Clear error messages.
+- Loading state.
+- Successful submission confirmation only after backend processing.
+- Database persistence.
+- Unique quotation reference number.
+
+Calculate estimated quotations based on:
+
+- Selected product prices.
+- Quantities.
+- Packaging costs where applicable.
+- Supported customization costs.
+- Applicable bulk pricing rules.
+
+Clearly distinguish estimated quotations from confirmed business-approved quotations.
+
+PAGE 8 — ABOUT KOTTRAVAI
+
+Include:
+
+- Company story.
+- Brand purpose.
+- Artisan craftsmanship.
+- Product philosophy.
+- Editorial photography.
+- Meaningful storytelling.
+
+Use authentic company information only.
+
+PAGE 9 — SUSTAINABILITY
+
+Include:
+
+- Sustainable materials.
+- Responsible sourcing.
+- Packaging.
+- Artisan practices.
+- Product sustainability information.
+- Verified company initiatives.
+
+Do not invent certifications, environmental statistics or unsupported sustainability claims.
+
+PAGE 10 — CONTACT
+
+Include:
+
+- Verified contact information.
+- Business enquiry information.
+- Contact form.
+- Corporate gifting enquiry entry point.
+
+PAGE 11 — CART / SELECTED GIFTS
+
+Include:
+
+- Selected products.
+- Product images.
+- Quantity controls.
+- Price summary.
+- Remove and edit options.
+- Continue to hamper creation.
+- Request quotation.
+
+==================================================
+7. BULK ORDER PLACEMENT AND MANAGEMENT
+==================================================
+
+Corporate customers must be able to:
+
+- Create bulk order requests.
+- Select multiple products.
+- Specify quantities.
+- Submit bulk order requests.
+- View their order history.
+- Track order status.
+- Review quotation details.
+- Manage their corporate gifting requests.
+
+Provide an authorized administration interface with:
+
+- Incoming quotation requests.
+- Company and contact information.
+- Requested products and quantities.
+- Estimated totals.
+- Quotation review.
+- Order status updates.
+- Order records and history.
+
+Use role-based access control.
+
+Customers must not be able to access internal administrative functionality.
+
+Do not treat a quotation request as a confirmed order until the business has approved it.
+
+==================================================
+8. AI / MACHINE LEARNING ENGINE
+==================================================
+
+The project domain is AI & Machine Learning.
+
+The recommendation engine must be a genuine, explainable application feature, not just a chatbot or a static list of recommended products.
+
+Use Python for recommendation logic.
+
+RECOMMENDATION INPUTS:
+
+- Occasion.
+- Budget.
+- Quantity.
+- Recipient type.
+- Sustainability preferences.
+- Product category preferences.
+- Customization requirements.
+
+RECOMMENDATION PROCESS:
+
+1. Receive customer requirements.
+2. Retrieve catalogue products.
+3. Validate product availability.
+4. Evaluate budget constraints.
+5. Evaluate minimum order quantity.
+6. Evaluate product attributes.
+7. Score and rank matching products.
+8. Return suitable recommendations.
+9. Explain the recommendation reasons.
+
+Start with a transparent weighted recommendation algorithm using real catalogue attributes and clearly defined scoring criteria.
+
+Keep the recommendation logic modular so more advanced machine learning can be introduced when sufficient genuine training data becomes available.
+
+Do not falsely claim that a basic weighted algorithm is a trained ML model.
+
+Do not fabricate training datasets, model accuracy, recommendation results or performance statistics.
+
+The recommendation service must communicate with the main backend securely.
+
+==================================================
+9. AUTOMATED QUOTATION ENGINE
+==================================================
+
+Create a separate quotation calculation service.
+
+Inputs:
+
+- Selected products.
+- Product prices.
+- Quantities.
+- Packaging costs.
+- Customization costs.
+- Applicable bulk pricing rules.
+
+Outputs:
+
+- Product subtotal.
+- Packaging subtotal.
+- Supported customization costs.
+- Applicable discounts where configured.
+- Estimated total.
+- Unique quotation reference.
+
+All calculations must happen using trusted backend data.
+
+Never trust prices submitted directly by the frontend.
+
+Recalculate the quotation on the server before saving or approving it.
+
+Keep estimated quotations separate from confirmed quotations.
+
+==================================================
+10. TECHNOLOGY STACK AND ARCHITECTURE
+==================================================
+
+Follow the suggested technology direction in the official problem statement: MERN Stack + Python.
+
+FRONTEND:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- React Router.
+- Framer Motion where appropriate.
+
+BACKEND:
+
+- Node.js.
+- Express.js.
+- REST APIs.
+
+DATABASE:
+
+- MongoDB.
+- Mongoose for database models.
+
+AI / MACHINE LEARNING:
+
+- Python.
+- FastAPI or Flask for the recommendation service.
+- A modular recommendation engine.
+- Secure backend-to-backend communication.
+
+ARCHITECTURE:
+
+React frontend
+→ Node.js / Express backend
+→ MongoDB database
+
+Node.js / Express backend
+→ Python recommendation service
+
+The Node.js backend should handle customer requests, product data, quotations, orders and authentication.
+
+The Python service should handle product recommendation logic.
+
+Keep the architecture modular and maintainable.
+
+IMPORTANT AI STUDIO COMPATIBILITY:
+
+First inspect the available Google AI Studio runtime and supported project structure.
+
+If the environment cannot directly run the Python service, generate it as a separate, properly documented service with its own requirements and setup instructions.
+
+Do not silently replace Python recommendation logic with frontend-only mock logic.
+
+Provide clear instructions for running and connecting the separate service.
+
+Do not claim that an external service is deployed or connected until it has actually been configured and tested.
+
+==================================================
+11. DATABASE DESIGN
+==================================================
+
+Create suitable MongoDB collections and relationships for:
+
+1. Users.
+2. Companies.
+3. Products.
+4. Product Categories.
+5. Product Images.
+6. Product Sustainability Attributes.
+7. Customization Options.
+8. Hampers.
+9. Hamper Items.
+10. Quotations.
+11. Bulk Orders.
+12. Order Items.
+13. Order Status History.
+
+Each collection must have appropriate fields, validation and relationships.
+
+Use appropriate timestamps and identifiers.
+
+Store real business data separately from sample development data.
+
+==================================================
+12. AUTHENTICATION AND SECURITY
+==================================================
+
+Implement secure authentication where required.
+
+Support appropriate roles:
+
+- Customer / Corporate Client.
+- Administrator.
+
+Requirements:
+
+- Secure password handling.
+- Protected routes.
+- Role-based authorization.
+- Server-side input validation.
+- Secure environment variables.
+- Protected API endpoints.
+- Appropriate CORS configuration.
+- Error handling.
+- No exposed private credentials.
+- No database credentials in frontend code.
+
+Do not expose administrative APIs to ordinary users.
+
+==================================================
+13. FUNCTIONAL REQUIREMENTS
+==================================================
+
+All important UI elements must work.
+
+Implement:
+
+- Working navigation.
+- Product search.
+- Product filters.
+- Product sorting.
+- AI recommendations.
+- Product selection.
+- Quantity updates.
+- Custom hamper creation.
+- Dynamic quotation calculations.
+- Corporate enquiry submission.
+- Bulk order requests.
+- Order status tracking.
+- User authentication where required.
+- Database persistence.
+- Appropriate loading states.
+- Error states.
+- Success states.
+
+Do not create buttons that only look functional.
+
+Do not use fake success messages.
+
+Do not use hardcoded mock responses as if real backend operations have succeeded.
+
+==================================================
+14. RESPONSIVE DESIGN
+==================================================
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Requirements:
+
+- Preserve desktop visual quality.
+- Adapt image compositions for smaller screens.
+- Make navigation usable on mobile.
+- Make product galleries touch-friendly.
+- Make hamper creation comfortable on mobile.
+- Prevent horizontal overflow.
+- Maintain accessible typography.
+- Optimize animations for smaller devices.
+
+==================================================
+15. CONTENT AND DATA ACCURACY
+==================================================
+
+Do not invent:
+
+- Company history.
+- Artisan partnerships.
+- Product specifications.
+- Product prices.
+- Product availability.
+- Sustainability certifications.
+- Environmental impact statistics.
+- Customer testimonials.
+- Business contact information.
+
+Use verified Kottravai information and assets when provided.
+
+If actual catalogue information is unavailable, use clearly labelled sample development data.
+
+Keep sample data separate from production records.
+
+==================================================
+16. DEVELOPMENT PROCESS
+==================================================
+
+Follow this order instead of trying to generate everything in one unstructured step.
+
+PHASE 1 — PROJECT UNDERSTANDING
+
+- Inspect all imported Stitch screens.
+- Identify existing design components.
+- Understand the page structure.
+- Identify missing assets.
+- Identify required backend services.
+- Explain the proposed architecture.
+- Identify which services require separate configuration.
+
+PHASE 2 — DESIGN SYSTEM
+
+- Establish colours.
+- Establish typography.
+- Establish spacing.
+- Establish button styles.
+- Establish navigation.
+- Establish image treatments.
+- Establish responsive rules.
+- Create reusable components.
+
+PHASE 3 — HOMEPAGE
+
+Implement the complete homepage.
+
+Prioritize:
+
+- Hero imagery.
+- Image compositions.
+- Visual storytelling.
+- Editorial transitions.
+- Responsive layouts.
+- Premium product presentation.
+
+Test and refine the homepage before moving forward.
+
+PHASE 4 — CUSTOMER-FACING PAGES
+
+Implement:
+
+- Shop.
+- Product Details.
+- AI Product Recommendations.
+- Hamper Builder.
+- Corporate Gifting.
+- Quotation Request.
+- About.
+- Sustainability.
+- Contact.
+- Cart.
+
+PHASE 5 — BACKEND AND DATABASE
+
+Implement:
+
+- MongoDB models.
+- Express API routes.
+- Product catalogue management.
+- Quotation calculations.
+- Hamper persistence.
+- Bulk order requests.
+- Order management.
+- Authentication and authorization.
+
+PHASE 6 — PYTHON AI SERVICE
+
+Implement:
+
+- Recommendation input validation.
+- Catalogue matching.
+- Budget matching.
+- Quantity and MOQ checks.
+- Sustainability preference matching.
+- Weighted ranking.
+- Recommendation explanations.
+- Backend integration.
+
+PHASE 7 — ADMINISTRATION
+
+Implement:
+
+- Admin authentication.
+- Product management.
+- Catalogue management.
+- Quotation management.
+- Bulk order management.
+- Status updates.
+
+PHASE 8 — TESTING
+
+Test:
+
+- Navigation.
+- Product discovery.
+- Search and filters.
+- AI recommendations.
+- Product selection.
+- Hamper calculations.
+- Quotation generation.
+- Form validation.
+- Database persistence.
+- Authentication.
+- Authorization.
+- Bulk order workflows.
+- Mobile responsiveness.
+- Error handling.
+- Performance.
+
+PHASE 9 — FINAL DELIVERY
+
+Provide:
+
+- Complete source code.
+- Organized project structure.
+- Frontend setup instructions.
+- Backend setup instructions.
+- Python service setup instructions.
+- MongoDB configuration.
+- Environment variable documentation.
+- API documentation.
+- Testing instructions.
+- Deployment instructions.
+
+==================================================
+17. FINAL QUALITY REQUIREMENTS
+==================================================
+
+1. Use the imported Stitch designs as the primary visual reference.
+2. Preserve the Kottravai brand identity.
+3. Implement the hybrid House of Locals + GOODEE + selective Good Earth visual direction.
+4. Preserve Newsreader and DM Sans as the main typography system.
+5. Introduce alternative editorial typography only in selected places.
+6. Give special attention to authentic imagery and visual storytelling.
+7. Implement all four official CS-04 capabilities.
+8. Build a genuine Python-based recommendation service.
+9. Build actual quotation and bulk order workflows.
+10. Keep frontend, backend and AI services modular.
+11. Do not invent company information or product data.
+12. Do not claim that an integration works before testing it.
+13. Prioritize functionality, security, accessibility and performance.
+14. Ensure the complete application can be run using documented setup instructions.
+
+FINAL OBJECTIVE:
+
+Deliver a complete, responsive, secure and functional Kottravai AI-powered B2B corporate gifting platform.
+
+It must combine premium editorial design, authentic artisan storytelling, intelligent sustainable product recommendations, customized hamper creation, automated quotation generation and bulk order placement and management.
+
+The finished product should look like a carefully art-directed premium lifestyle brand while functioning as a reliable AI-powered corporate gifting application.

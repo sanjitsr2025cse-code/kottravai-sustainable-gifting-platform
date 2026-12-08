@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selected Gifts — Kottravai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26ad5554b2865c4c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#F7F2E9',
+        'earthy-brown': '#704B37',
+        'terracotta': '#B76E4D',
+        'natural-beige': '#DCC9AD',
+        'brand-plum': '#8A3286',
+        'primary': '#8A3286',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2DDEA',
+        'on-primary-container': '#380038',
+        'secondary': '#704B37',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCC9AD',
+        'on-secondary-container': '#2F1405',
+        'tertiary': '#B76E4D',
+        'on-tertiary': '#2A1205',
+        'surface': '#F7F2E9',
+        'on-surface': '#2F1405',
+        'on-surface-variant': '#704B37',
+        'surface-container-low': '#FBF8F3',
+        'surface-container': '#EDE5D7',
+        'surface-container-high': '#DCC9AD',
+        'outline': '#84755D',
+        'outline-variant': '#D7C4A8',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['46px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '400ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- SHARED HEADER SHELL -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../home/KottravaiHome.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Kottravai Home">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#704B37" stroke-width="1.25"></circle>
+            <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#8A3286" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5" stroke="#B76E4D" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.2" fill="#8A3286"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Kottravai</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../shop/ShopCatalogue.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Shop</a>
+          <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Corporate Gifting</a>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Create a Hamper</a>
+          <a href="../about/AboutKottravai.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">About</a>
+          <a href="../sustainability/Sustainability.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Sustainability</a>
+          <a href="../contact/Contact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search catalogue" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Corporate account" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          </button>
+          <a href="#cart-top" aria-current="page" data-component-id="button-icon-active" data-component-type="button" data-component-variant="icon" aria-label="Selected gifting bag" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          </a>
+          <a href="../quote/RequestQuote.html" data-component-id="button-header-cta" data-component-type="button" data-component-variant="primary" class="ml-gutter-sm inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="cart-top" class="flex-1">
+
+      <!-- HEADER -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-section-md">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">Gifting Selection</span>
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-on-surface">Selected Gifts</h1>
+          </div>
+          <a href="../shop/ShopCatalogue.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface border-b border-on-surface pb-gutter-xs hover:text-primary hover:border-primary whitespace-nowrap self-start sm:self-auto">
+            Continue Browsing
+          </a>
+        </div>
+      </section>
+
+      <!-- 12-COLUMN CART ITEMS + SUMMARY -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- LEFT 8 COLUMNS: SELECTED PRODUCTS -->
+          <div class="lg:col-span-8 flex flex-col divide-y divide-outline-variant border-y border-outline-variant" id="cart-list">
+            <!-- Populated by script -->
+          </div>
+
+          <!-- RIGHT 4 COLUMNS: SUMMARY & NEXT ACTIONS -->
+          <aside class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-lg">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface border-b border-outline-variant pb-gutter-md">Selection Summary</h2>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Total Units</span>
+                <span id="cart-total-units" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface">95 units</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Estimated Subtotal</span>
+                <span id="cart-subtotal" data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-primary">₹1,32,750</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+                Final volume pricing, custom branding, and freight are confirmed on your formal quotation.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+              <a href="../quote/RequestQuote.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container whitespace-nowrap">
+                <span data-design-text-token="label-lg">Proceed to Quotation</span>
+              </a>
+
+              <a href="../create-hamper/CreateHamperBuilder.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap">
+                <span data-design-text-token="label-lg">Continue to Hamper Builder</span>
+              </a>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED FOOTER SHELL -->
+    <footer id="footer-contact" class="bg-secondary text-on-secondary py-section-md">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-md border-b border-outline">
+          <div class="md:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="#F7F2E9" stroke-width="1.25"></circle>
+                <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#DCC9AD" stroke-width="1.5" stroke-linejoin="round"></path>
+                <circle cx="18" cy="18" r="2.2" fill="#F7F2E9"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary">Kottravai</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container max-w-xs text-pretty">
+              Sustainable handcrafted corporate gifting and bespoke artisan hampers crafted in India.
+            </p>
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Shop</h3>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Home &amp; Living</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Textiles</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Wellness</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Eco Essentials</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Corporate Gifting</h3>
+            <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Create a Hamper</a>
+            <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Employee &amp; Client Gifting</a>
+            <a href="../quote/RequestQuote.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Request a Quote</a>
+            <a href="../about/AboutKottravai.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">About &amp; Sustainability</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Contact</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">www.kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">hello@kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">Mon–Sat, 9:30 AM – 6:30 PM IST</p>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">© 2026 Kottravai. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#cart-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Privacy Policy</a>
+            <a href="#cart-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="dd390efd7fdb93d9===../../images/cat_home_living.jpg|||dd030f3733695e2f===../../images/cat_wellness.jpg|||de08f9032bdf3369===../../images/cat_textiles.jpg">
+    (function () {
+      const items = [
+        { id: 'kulhad', name: 'Terracotta Chai Kulhad Set', cat: 'Home & Living', price: 1250, qty: 25, moq: 25, img: 'https://lh3.googleusercontent.com/aida/ALJJyrC3VKKw074OiL6ebrq6el5ttbYONJ8-hcejIaMMrPA7f16V94Pr8I5so4e8pIJ7M_wwLZh9ylawZEmRT6vYcMBHzq43LZ2ubSjJLWaEKq5ptcZl8wLN-HdFtrqGT_Pgov5eGnsCzrEl56ldl51_D9EvDrgqeqF94xGXEZD2wIV3gWajhbHEs61Czf-5oMp-K_MCLX2Zd47dCLhYsUSqnhOxAD5Oiha-5xJyAvQRWvH3MPI-59UUZAE6K5w' },
+        { id: 'wellness', name: 'Mindful Wellness Box', cat: 'Wellness', price: 1490, qty: 50, moq: 25, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAy-I-jKM3-aGfbmS3DnK_FmfmvrSzWYS3Gv3t_iL5gSdViFT2MuhDtKuHIKP9q3vhzT6squUOOIT6EDnQ9qhV586PpZa1bvXmuu84Rp_E26xE3Bp0mOVYc1D_FaH4uyVCZd39CIAAR9gqWFEo6EUB6g8vEhY2N7Ny7msLKtWHkz4MbTullW28-k83FI4KHO46ARZlxF9ET32F73paqvrc0phDuW0pgvGlHpHVxN5987MikbMts' },
+        { id: 'runner', name: 'Handloom Table Runner Set', cat: 'Textiles', price: 1850, qty: 20, moq: 20, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAhgKfI9z-FatQo_IXwaP5y3rIi9WpLMRr4ZeaoDbylSt9s6egaHt9pWa1oNbFb3rFz-16lsI_I-1pYQncIOmDxq6oAwvu_nC7LNwSiS5TotBkQuWq-Y1cEquctRK52OdanZo52qo4Iok-RXO_EOXoDUiXtgOKUZieFQFYg2isU1LrL10ttPJCeqGtYi8r5udbMnGutjpmmI5Pkzza-EMqZCrCEiebzB--1FRe3PHBV6OdOPwYrRw' }
+      ];
+
+      const listEl = document.getElementById('cart-list');
+      const unitsEl = document.getElementById('cart-total-units');
+      const subtotalEl = document.getElementById('cart-subtotal');
+
+      function render() {
+        listEl.innerHTML = '';
+        let totalUnits = 0;
+        let subtotal = 0;
+
+        items.forEach((item, idx) => {
+          totalUnits += item.qty;
+          subtotal += item.price * item.qty;
+
+          const row = document.createElement('div');
+          row.className = 'py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg';
+          row.innerHTML = `
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-24 h-24 rounded-sm overflow-hidden bg-surface-container shrink-0">
+                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm uppercase text-on-surface-variant">${item.cat}</span>
+                <a href="../product-details/ProductDetails.html" class="font-title text-title-md text-on-surface hover:text-primary">${item.name}</a>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">₹${item.price.toLocaleString('en-IN')} / unit · MOQ ${item.moq}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-gutter-lg">
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" data-dec="${idx}" aria-label="Decrease quantity" class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center">−</button>
+                <span class="w-12 text-center font-mono text-mono-sm tabular-nums text-on-surface">${item.qty}</span>
+                <button type="button" data-inc="${idx}" aria-label="Increase quantity" class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center">+</button>
+              </div>
+              <span class="font-title text-title-md tabular-nums text-on-surface w-28 text-right">₹${(item.price * item.qty).toLocaleString('en-IN')}</span>
+              <button type="button" data-rem="${idx}" aria-label="Remove item" class="text-on-surface-variant hover:text-error">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+
+        unitsEl.textContent = totalUnits + ' units';
+        subtotalEl.textContent = '₹' + subtotal.toLocaleString('en-IN');
+      }
+
+      listEl.addEventListener('click', (e) => {
+        const inc = e.target.closest('[data-inc]');
+        const dec = e.target.closest('[data-dec]');
+        const rem = e.target.closest('[data-rem]');
+        if (inc) { items[inc.dataset.inc].qty += 5; render(); }
+        else if (dec) { const i = items[dec.dataset.dec]; i.qty = Math.max(i.moq, i.qty - 5); render(); }
+        else if (rem) { items.splice(rem.dataset.rem, 1); render(); }
+      });
+
+      render();
+    })();
+  </script>
+
+
+
+</body></html>

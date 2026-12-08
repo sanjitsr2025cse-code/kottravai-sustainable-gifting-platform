@@ -1,0 +1,5 @@
+Build Kottravai, a complete AI-powered B2B sustainable corporate gifting platform using the imported Stitch designs as the primary visual reference.
+Implement the approved responsive design with React and TypeScript. Preserve the existing typography, colours, layouts, images and hybrid visual direction inspired by House of Locals, GOODEE and Good Earth.
+Build functional pages for the homepage, product discovery, product details, AI product recommendations, custom hamper creation, corporate gifting, quotations, cart and order management.
+Follow the official CS-04 requirements. Plan a MERN backend with MongoDB and a separate Python-based AI recommendation service. Implement real functionality rather than static mockups.
+Maintain a clean, modular and scalable project structure. Do not unnecessarily change the approved design. You can hotlink images from the html

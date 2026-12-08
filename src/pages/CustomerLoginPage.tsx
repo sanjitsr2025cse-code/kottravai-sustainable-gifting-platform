@@ -1,0 +1,146 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { useStore } from '../context/StoreContext';
+
+export function CustomerLoginPage() {
+  const { navigate, user, authReady, isAdmin, loginWithEmail, signInWithGoogle, authBusy } =
+    useStore();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authReady && user) {
+      navigate(isAdmin ? '/admin' : '/dashboard');
+    }
+  }, [authReady, user, isAdmin, navigate]);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      const result = await loginWithEmail({ email, password });
+      navigate(result.isAdmin ? '/admin' : '/dashboard');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    const signedIn = await signInWithGoogle();
+    if (signedIn) {
+      navigate('/dashboard');
+    }
+  };
+
+  return (
+    <div id="login-top" className="py-section-md md:py-section-lg">
+      <div className="max-w-[500px] mx-auto px-gutter-md">
+        <div className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+            <span className="font-label text-label-sm uppercase text-on-surface-variant">
+              Kottravai Corporate Portal
+            </span>
+            <h1 className="font-display text-display-md-mobile md:text-headline-lg text-on-surface">
+              Customer Sign In
+            </h1>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Access your saved hampers, quotation requests, and live bulk order tracking.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+            <label className="flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-on-surface">Email Address</span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.in"
+                className="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </label>
+
+            <label className="flex flex-col gap-gutter-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-md text-on-surface">Password</span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/forgot-password')}
+                  className="font-label text-label-sm text-primary hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </label>
+
+            {errorMsg && (
+              <p className="font-body text-body-sm text-error" role="alert">
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting || authBusy}
+              className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-on-primary-container disabled:opacity-60"
+            >
+              {submitting ? 'Signing In...' : 'Sign In'}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-gutter-sm">
+            <div className="flex-1 h-px bg-outline-variant" />
+            <span className="font-label text-label-sm uppercase text-on-surface-variant">or</span>
+            <div className="flex-1 h-px bg-outline-variant" />
+          </div>
+
+          <button
+            type="button"
+            disabled={authBusy || submitting}
+            onClick={() => void handleGoogleSignIn()}
+            className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
+          >
+            Sign In with Google
+          </button>
+
+          <div className="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs font-body text-body-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">New corporate buyer?</span>
+              <button
+                type="button"
+                onClick={() => navigate('/register')}
+                className="font-label text-label-md text-primary hover:underline"
+              >
+                Create Account
+              </button>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Kottravai Operations Team?</span>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/login')}
+                className="font-label text-label-md text-secondary hover:underline"
+              >
+                Administrator Login
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

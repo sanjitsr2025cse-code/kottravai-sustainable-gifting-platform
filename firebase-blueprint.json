@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Kottravai customer or administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"],
+          "maxLength": 16
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized Kottravai corporate operations admin record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "CatalogueProduct": {
+      "title": "CatalogueProduct",
+      "description": "Authoritative Kottravai product record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "price": { "type": "number" },
+        "moq": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "shortDesc": { "type": "string", "maxLength": 300 },
+        "materials": { "type": "string", "maxLength": 240 },
+        "leadTime": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sku", "name", "category", "price", "moq", "inStock", "updatedAt"]
+    },
+    "BulkOrder": {
+      "title": "BulkOrder",
+      "description": "Corporate B2B bulk gifting order and fulfillment tracking status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quoteRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "client": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "quoteApproved": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Artisan Batching", "Dispatched"],
+          "maxLength": 32
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "quoteRef",
+        "client",
+        "city",
+        "items",
+        "quoteApproved",
+        "total",
+        "status",
+        "date",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuotationRequest": {
+      "title": "QuotationRequest",
+      "description": "Server-calculated B2B corporate quotation submission with separation between Estimated and Admin-Approved pricing.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "contactPerson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "occasion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "unitPrice": { "type": "number" },
+        "qty": { "type": "number" },
+        "packagingPrice": { "type": "number" },
+        "packagingLabel": { "type": "string", "maxLength": 120 },
+        "customPrice": { "type": "number" },
+        "customLabel": { "type": "string", "maxLength": 120 },
+        "deliveryCity": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "expectedDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "subtotal": { "type": "number" },
+        "discountRate": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "perGift": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Estimated", "Approved"],
+          "maxLength": 24
+        },
+        "approvedTotal": { "type": "number" },
+        "approvedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ref",
+        "ownerUid",
+        "productId",
+        "companyName",
+        "contactPerson",
+        "email",
+        "phone",
+        "occasion",
+        "productName",
+        "unitPrice",
+        "qty",
+        "packagingPrice",
+        "packagingLabel",
+        "customPrice",
+        "customLabel",
+        "deliveryCity",
+        "expectedDate",
+        "notes",
+        "subtotal",
+        "discountRate",
+        "discountAmount",
+        "total",
+        "perGift",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CustomHamper": {
+      "title": "CustomHamper",
+      "description": "Custom curated corporate hamper specification built in the hamper builder.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "occasion": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "boxName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "boxPrice": { "type": "number" },
+        "batchQty": { "type": "number" },
+        "companyCity": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "brandingOptions": { "type": "array" },
+        "giftMessage": { "type": "string", "maxLength": 600 },
+        "items": { "type": "array" },
+        "perHamper": { "type": "number" },
+        "total": { "type": "number" },
+        "quoteRef": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "occasion",
+        "boxName",
+        "boxPrice",
+        "batchQty",
+        "companyCity",
+        "brandingOptions",
+        "giftMessage",
+        "items",
+        "perHamper",
+        "total",
+        "quoteRef",
+        "createdAt"
+      ]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "General B2B or studio enquiry submitted through the Contact page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "email", "subject", "message", "createdAt"]
+    },
+    "SavedCart": {
+      "title": "SavedCart",
+      "description": "Cloud-synced gifting bag items for an authenticated corporate buyer.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "items", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles with immutable customer role unless elevated by admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Corporate operations admin registry."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogueProduct" },
+      "description": "Authoritative product pricing & MOQ catalog managed by administrators."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/BulkOrder" },
+      "description": "Corporate bulk orders associated via ownerUid and managed by admins."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/QuotationRequest" },
+      "description": "Submitted corporate quotation requests with server-calculated totals."
+    },
+    "/hampers/{hamperId}": {
+      "schema": { "$ref": "#/entities/CustomHamper" },
+      "description": "Saved custom corporate hamper builds."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Contact enquiries submitted by verified users."
+    },
+    "/carts/{userId}": {
+      "schema": { "$ref": "#/entities/SavedCart" },
+      "description": "Per-user gifting bag cloud persistence."
+    }
+  }
+}

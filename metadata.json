@@ -1,0 +1,6 @@
+{
+  "name": "Kottravai",
+  "description": "AI-powered B2B sustainable corporate gifting platform for handcrafted hampers, bulk orders, and bespoke quotations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

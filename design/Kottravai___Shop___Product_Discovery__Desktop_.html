@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop &amp; Product Discovery — Kottravai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26ad5554b2865c4c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#F7F2E9',
+        'earthy-brown': '#704B37',
+        'terracotta': '#B76E4D',
+        'natural-beige': '#DCC9AD',
+        'brand-plum': '#8A3286',
+        'primary': '#8A3286',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2DDEA',
+        'on-primary-container': '#380038',
+        'secondary': '#704B37',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCC9AD',
+        'on-secondary-container': '#2F1405',
+        'tertiary': '#B76E4D',
+        'on-tertiary': '#2A1205',
+        'surface': '#F7F2E9',
+        'on-surface': '#2F1405',
+        'on-surface-variant': '#704B37',
+        'surface-container-low': '#FBF8F3',
+        'surface-container': '#EDE5D7',
+        'surface-container-high': '#DCC9AD',
+        'outline': '#84755D',
+        'outline-variant': '#D7C4A8',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['46px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '400ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- SHARED HEADER SHELL -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../home/KottravaiHome.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Kottravai Home">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#704B37" stroke-width="1.25"></circle>
+            <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#8A3286" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5" stroke="#B76E4D" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.2" fill="#8A3286"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Kottravai</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#shop-top" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-primary border-b border-primary pb-0.5 whitespace-nowrap">Shop</a>
+          <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Corporate Gifting</a>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Create a Hamper</a>
+          <a href="../about/AboutKottravai.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">About</a>
+          <a href="../sustainability/Sustainability.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Sustainability</a>
+          <a href="../contact/Contact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search catalogue" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Corporate account" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          </button>
+          <a href="../cart/SelectedGiftsCart.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Selected gifting bag" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          </a>
+          <a href="../quote/RequestQuote.html" data-component-id="button-header-cta" data-component-type="button" data-component-variant="primary" class="ml-gutter-sm inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="shop-top" class="flex-1">
+
+      <!-- EDITORIAL CATALOGUE HEADER -->
+      <section class="bg-surface-container-low border-b border-outline-variant py-section-md">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm max-w-2xl">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Complete Catalogue</span>
+              <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">Discover the Collection</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Handcrafted homeware, organic textiles, wellness rituals, and bespoke corporate gift hampers—crafted in small batches for meaningful business gifting.
+              </p>
+            </div>
+            <span id="results-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Showing 8 of 8 pieces</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTER, SEARCH & SORT BAR -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-xl pb-gutter-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant">
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="Product Categories">
+            <button type="button" data-cat="All" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-secondary text-on-secondary font-label text-label-md">All</button>
+            <button type="button" data-cat="Home &amp; Living" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high">Home &amp; Living</button>
+            <button type="button" data-cat="Textiles" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high">Textiles</button>
+            <button type="button" data-cat="Wellness" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high">Wellness</button>
+            <button type="button" data-cat="Eco Essentials" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high">Eco Essentials</button>
+            <button type="button" data-cat="Corporate Gifts" class="cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high">Corporate Gifts</button>
+          </div>
+
+          <!-- Search & Sort Controls -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+            <label class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="catalogue-search" type="search" placeholder="Search products or materials..." class="w-full sm:w-64 pl-10 pr-gutter-md py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+
+            <label class="sr-only" for="sort-select">Sort products</label>
+            <select id="sort-select" class="px-gutter-md py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCT CATALOGUE GRID -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pb-section-lg">
+        <div id="catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+
+          <!-- 1 -->
+          <article data-cat="Home &amp; Living" data-price="1250" data-name="Terracotta Chai Kulhad Set" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC3VKKw074OiL6ebrq6el5ttbYONJ8-hcejIaMMrPA7f16V94Pr8I5so4e8pIJ7M_wwLZh9ylawZEmRT6vYcMBHzq43LZ2ubSjJLWaEKq5ptcZl8wLN-HdFtrqGT_Pgov5eGnsCzrEl56ldl51_D9EvDrgqeqF94xGXEZD2wIV3gWajhbHEs61Czf-5oMp-K_MCLX2Zd47dCLhYsUSqnhOxAD5Oiha-5xJyAvQRWvH3MPI-59UUZAE6K5w" alt="Terracotta Chai Kulhad Set" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="dd390efd7fdb93d9===../../images/cat_home_living.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Home &amp; Living</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Terracotta Chai Kulhad Set</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Four hand-thrown clay cups with woven palm tray.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹1,250 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 25</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article data-cat="Textiles" data-price="1850" data-name="Handloom Table Runner Set" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAhgKfI9z-FatQo_IXwaP5y3rIi9WpLMRr4ZeaoDbylSt9s6egaHt9pWa1oNbFb3rFz-16lsI_I-1pYQncIOmDxq6oAwvu_nC7LNwSiS5TotBkQuWq-Y1cEquctRK52OdanZo52qo4Iok-RXO_EOXoDUiXtgOKUZieFQFYg2isU1LrL10ttPJCeqGtYi8r5udbMnGutjpmmI5Pkzza-EMqZCrCEiebzB--1FRe3PHBV6OdOPwYrRw" alt="Handloom Table Runner Set" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="de08f9032bdf3369===../../images/cat_textiles.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Textiles</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Handloom Table Runner Set</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Unbleached organic cotton runner with four napkins.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹1,850 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 20</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article data-cat="Wellness" data-price="1490" data-name="Mindful Wellness Box" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAy-I-jKM3-aGfbmS3DnK_FmfmvrSzWYS3Gv3t_iL5gSdViFT2MuhDtKuHIKP9q3vhzT6squUOOIT6EDnQ9qhV586PpZa1bvXmuu84Rp_E26xE3Bp0mOVYc1D_FaH4uyVCZd39CIAAR9gqWFEo6EUB6g8vEhY2N7Ny7msLKtWHkz4MbTullW28-k83FI4KHO46ARZlxF9ET32F73paqvrc0phDuW0pgvGlHpHVxN5987MikbMts" alt="Mindful Wellness Box" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="dd030f3733695e2f===../../images/cat_wellness.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Wellness</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mindful Wellness Box</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Botanical herbal soaps, clay diffuser, and brass holder.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹1,490 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 25</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article data-cat="Eco Essentials" data-price="1650" data-name="Executive Eco Desk Kit" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB3UetUQo0GdGqulvjeowQjA4yudRaTI2lp4zJ4F2_5GMwx2r681w_NTdliObqL26jY3o4xIzF-gQsqrE7Bn83A18jVnHWcs_JptItzYTt8bNSZOJIuX5GO0uWt5LCxW91JknfE07sLPzVDP9ykCHGZfQZ2FmO6BtnsLDXjMFyvEaesRYWvB6PY7wo0Qunl6XVt2sej7w5t1ZyUPdqNELr767dA95FFok7rr_5bUrNJFvN9ZubIWrlxjPD9YA" alt="Executive Eco Desk Kit" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="835c01bf4086ef88===../../images/cat_eco_essentials.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Eco Essentials</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Executive Eco Desk Kit</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Bamboo organizer, cotton-rag journal, and brass pen.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹1,650 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 30</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article data-cat="Corporate Gifts" data-price="2400" data-name="Festive Woven Hamper" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9cq1KpYX5Arkztz11r_anItjcbu0wH0-Rjdf-rHmE8G7oEkA8Zfg5RxKGC5Y45FQEs2nZ3ROKfF6qu_7SwcNbTm2VPM1LHLYdU8cxXjha4BCdn4nI3oNxLcYbYiIlRWgbG0xQq7mkpPllASi16VixmDZbjtuCN333PxR51vsKMxngLOzcNp1lBfRTpj7mwAD5s18bVSrEYNFYFqLGQUCAy8dIdrz09kDHJpnWnJEv67XEa3azSkh4WaKIIvFG" alt="Festive Woven Hamper" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="915ee0281699e436===../../images/cat_corporate_gifts.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Corporate Gifts</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Festive Woven Hamper</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Palm-leaf box with brass diyas, tea tin, and cotton runner.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹2,400 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 25</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6 -->
+          <article data-cat="Home &amp; Living" data-price="780" data-name="Terracotta Desk Planter" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDACDSZooGKCQOegKlc27DcaOmumLaLpkA-lZfNavELCGCuWxgpWWWDAfWPbxVyuoeQB416itc4DdEG87_Jal1jhhEnUiMntKe2sQQUYo6H_msoLDXBkcFl93bg39V5aRNG2HHwSDwpMX-aLliuqZWD63UcSA_lX0oao3AU2PAXpjodkvdMoJydBqvVo0Pq1iT5eyFOw89z6JZ0ZlrKIAo3jM_yyIukq9RJDPWlD0MbSKmovWxKD7mnUgc" alt="Terracotta Desk Planter" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="892ee417cda0275a===../../images/hero_tile_craft.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Home &amp; Living</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Terracotta Desk Planter</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Unfinished raw clay planter thrown on a traditional wheel.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹780 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 30</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7 -->
+          <article data-cat="Corporate Gifts" data-price="2150" data-name="Client Welcome Edition" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUfI_uP7K3gpBE1OBS6HU8oOCTepNj_0d3V58Xg1zWNK95UPPRqptGS92WQk9KzQr-sQD0JGid_cO9BbP6mWw-62DRjb6Y2W_YzQ4g7rL-v-4hJ0Sy088j9Sqtn3rIXNxp482QcnP4sotFuMk75DtYRNfH2oRbcimgcfmq9zV7jVLK9wTM5mH9xYEqjiTqsza09M1dNofIY3lrfBlj5t8Te-C1TIz1XKF03pV2m0S9glZv6cRWQT7H95Mh" alt="Client Welcome Edition" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="7bb57a732b4aedda===../../images/hero_tile_hamper.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Corporate Gifts</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Client Welcome Edition</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Woven cane box with ceramic mugs and handloom towel.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹2,150 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 20</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8 -->
+          <article data-cat="Eco Essentials" data-price="1350" data-name="Artisan Studio Set" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="catalogue-card group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant">
+            <a href="../product-details/ProductDetails.html" class="aspect-[4/5] bg-surface-container overflow-hidden block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVlDZ_CWyLU_tM4ELwmGwFJMuz2un9Hv7Hngib3QX0ZzEs7YsVYEvWH2hKoC08L9Y2weiFuRtYA9vGbHWUGE-1vCk82_k1TLu9vlOaJ20n2hbd78O46nS9ujZtyW9GygIkPu-GAd1r0BqfiAjCEKzmyeYDOdl_ZbI9ycb1hfVBBo8-f6iIJFJxu6TM8rMq4Pzs1DhYwj1MAMAZZXrSbcZNzkq0QxGgKbLAiTG28mOW7C6ixCyCX596MfbnEnBXQJxg" alt="Artisan Studio Set" class="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105" data-stitch-original-src="ae65396b9f94914c===../../images/hamper_builder_flatlay.jpg">
+            </a>
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Eco Essentials</span>
+                <a href="../product-details/ProductDetails.html" class="hover:text-primary transition-colors"><h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Artisan Studio Set</h2></a>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Cane serving tray, linen pouch, and scented soy candle.</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-on-surface">₹1,350 · <span class="font-mono text-mono-sm text-on-surface-variant">MOQ 25</span></span>
+                <a href="../product-details/ProductDetails.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">View Details</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- BESPOKE HAMPER BANNER -->
+      <section class="bg-surface-container-high py-section-md">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-secondary-container">Prefer a Custom Combination?</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-secondary-container">Pair any pieces from our catalogue into a branded corporate hamper.</p>
+          </div>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container whitespace-nowrap">
+            <span data-design-text-token="label-lg">Create Your Hamper</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED FOOTER SHELL -->
+    <footer id="footer-contact" class="bg-secondary text-on-secondary py-section-md">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-md border-b border-outline">
+          <div class="md:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="#F7F2E9" stroke-width="1.25"></circle>
+                <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#DCC9AD" stroke-width="1.5" stroke-linejoin="round"></path>
+                <circle cx="18" cy="18" r="2.2" fill="#F7F2E9"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary">Kottravai</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container max-w-xs text-pretty">
+              Sustainable handcrafted corporate gifting and bespoke artisan hampers crafted in India.
+            </p>
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Shop</h3>
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Home &amp; Living</a>
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Textiles</a>
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Wellness</a>
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Eco Essentials</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Corporate Gifting</h3>
+            <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Create a Hamper</a>
+            <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Employee &amp; Client Gifting</a>
+            <a href="../quote/RequestQuote.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Request a Quote</a>
+            <a href="../about/AboutKottravai.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">About &amp; Sustainability</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Contact</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">www.kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">hello@kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">Mon–Sat, 9:30 AM – 6:30 PM IST</p>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">© 2026 Kottravai. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Privacy Policy</a>
+            <a href="#shop-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      let activeCat = 'All';
+      const searchInput = document.getElementById('catalogue-search');
+      const sortSelect = document.getElementById('sort-select');
+      const grid = document.getElementById('catalogue-grid');
+      const cards = Array.from(document.querySelectorAll('.catalogue-card'));
+      const countEl = document.getElementById('results-count');
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const sort = sortSelect.value;
+
+        const visible = cards.filter((c) => {
+          const matchCat = activeCat === 'All' || c.dataset.cat === activeCat;
+          const matchQ = !q || c.textContent.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        visible.sort((a, b) => {
+          if (sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (sort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+          return 0;
+        });
+
+        cards.forEach((c) => c.style.display = 'none');
+        visible.forEach((c) => {
+          c.style.display = 'flex';
+          grid.appendChild(c);
+        });
+
+        countEl.textContent = `Showing ${visible.length} of ${cards.length} pieces`;
+      }
+
+      document.querySelectorAll('.cat-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-filter-btn').forEach((b) => {
+            b.className = 'cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high';
+          });
+          btn.className = 'cat-filter-btn px-gutter-md py-gutter-xs rounded-sm bg-secondary text-on-secondary font-label text-label-md';
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      sortSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+
+</body></html>

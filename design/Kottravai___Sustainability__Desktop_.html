@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sustainability — Kottravai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26ad5554b2865c4c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-ivory': '#F7F2E9',
+        'earthy-brown': '#704B37',
+        'terracotta': '#B76E4D',
+        'natural-beige': '#DCC9AD',
+        'brand-plum': '#8A3286',
+        'primary': '#8A3286',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2DDEA',
+        'on-primary-container': '#380038',
+        'secondary': '#704B37',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DCC9AD',
+        'on-secondary-container': '#2F1405',
+        'tertiary': '#B76E4D',
+        'on-tertiary': '#2A1205',
+        'surface': '#F7F2E9',
+        'on-surface': '#2F1405',
+        'on-surface-variant': '#704B37',
+        'surface-container-low': '#FBF8F3',
+        'surface-container': '#EDE5D7',
+        'surface-container-high': '#DCC9AD',
+        'outline': '#84755D',
+        'outline-variant': '#D7C4A8',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'editorial': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['46px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'image-hover': '400ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'image-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;family=DM+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- SHARED HEADER SHELL -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../home/KottravaiHome.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-label="Kottravai Home">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#704B37" stroke-width="1.25"></circle>
+            <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#8A3286" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5" stroke="#B76E4D" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="18" cy="18" r="2.2" fill="#8A3286"></circle>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tracking-tight">Kottravai</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="../shop/ShopCatalogue.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Shop</a>
+          <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Corporate Gifting</a>
+          <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Create a Hamper</a>
+          <a href="../about/AboutKottravai.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">About</a>
+          <a href="#sustainability-top" aria-current="page" data-design-text-token="body-md" class="font-body text-body-md text-primary border-b border-primary pb-0.5 whitespace-nowrap">Sustainability</a>
+          <a href="../contact/Contact.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface hover:text-primary transition-colors duration-state-change whitespace-nowrap">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search catalogue" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Corporate account" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          </button>
+          <a href="../cart/SelectedGiftsCart.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Selected gifting bag" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+          </a>
+          <a href="../quote/RequestQuote.html" data-component-id="button-header-cta" data-component-type="button" data-component-variant="primary" class="ml-gutter-sm inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap">
+            <span data-design-text-token="label-lg">Request a Quote</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="sustainability-top" class="flex-1">
+
+      <!-- EDITORIAL HERO -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Responsible Gifting</span>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+              Thoughtful Materials. Lasting Utility.
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              We focus on honest, earth-derived materials, traditional craft skills, and reusable packaging so corporate gifts are kept and used—never discarded.
+            </p>
+          </div>
+          <div class="lg:col-span-7 rounded-sm overflow-hidden bg-surface-container">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAfao9iaw0Rz5Z33LI9GAu2PbdhCwaG-vFKDWw6oFDVz3FHYsRrySoSdths19MS59lvjx5Ufe6yZSlNa0m0P40DjqxqAbGKtAdP-6PDVIxPIm2ZoiplS3_yJHtuF-STszWKdryG-m8OD2HS87SEgiFAARtOAAeqcqgUuYS29Xa1eN9QB5w2GQQQxabCBzGkbICXNFKgW6UBLOWMz0HHk1fYlect8ZgRcdFmLV9fjS3tfl2Gtd0STK1VgQVznbTfSU3DtdA" alt="Raw sustainable materials including unbleached organic cotton, clay, and natural fibers" class="w-full h-full object-cover" data-stitch-original-src="4e9fb1f20a483ec7===../../images/sustainability_materials.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 PILLARS: MATERIALS, SOURCING, PACKAGING, ARTISAN PRACTICES -->
+      <section class="bg-surface-container-low border-y border-outline-variant py-section-lg">
+        <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+
+            <div class="border-t-2 border-tertiary pt-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sustainable Materials</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Our collections prioritize natural, biodegradable, and durable materials—terracotta clay, unbleached organic cotton, bamboo, palm leaf, and cotton-rag handmade paper.
+              </p>
+            </div>
+
+            <div class="border-t-2 border-outline-variant pt-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Responsible Sourcing</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Pieces are sourced directly from regional craft clusters across India, favoring small-batch production and locally abundant natural fibers.
+              </p>
+            </div>
+
+            <div class="border-t-2 border-outline-variant pt-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Plastic-Free Packaging</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Hampers are presented in woven palm-leaf boxes, handloom drawstring pouches, or recycled kraft board tied with unbleached cotton ribbon.
+              </p>
+            </div>
+
+            <div class="border-t-2 border-outline-variant pt-gutter-lg flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Artisan Practices</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Traditional hand-throwing, natural dyeing, and hand-weaving preserve low-energy studio methods passed down through generations.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCT-LEVEL SUSTAINABILITY CTA -->
+      <section class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 rounded-sm overflow-hidden bg-surface-container">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB3UetUQo0GdGqulvjeowQjA4yudRaTI2lp4zJ4F2_5GMwx2r681w_NTdliObqL26jY3o4xIzF-gQsqrE7Bn83A18jVnHWcs_JptItzYTt8bNSZOJIuX5GO0uWt5LCxW91JknfE07sLPzVDP9ykCHGZfQZ2FmO6BtnsLDXjMFyvEaesRYWvB6PY7wo0Qunl6XVt2sej7w5t1ZyUPdqNELr767dA95FFok7rr_5bUrNJFvN9ZubIWrlxjPD9YA" alt="Bamboo deskware and handmade cotton-rag paper journal" class="w-full h-full object-cover" data-stitch-original-src="835c01bf4086ef88===../../images/cat_eco_essentials.jpg">
+            </div>
+          </div>
+          <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
+            <h2 data-design-text-token="headline-lg" class="font-editorial text-headline-lg-mobile md:text-headline-lg font-normal text-on-surface text-balance">
+              Explore Products <em class="italic font-normal">Built to Be Kept.</em>
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Browse our full catalogue to inspect materials, origins, and care details for every piece.
+            </p>
+            <div class="flex flex-wrap gap-gutter-md">
+              <a href="../shop/ShopCatalogue.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container">
+                <span data-design-text-token="label-lg">Explore the Collection</span>
+              </a>
+              <a href="../quote/RequestQuote.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary">
+                <span data-design-text-token="label-lg">Request a Quote</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SHARED FOOTER SHELL -->
+    <footer id="footer-contact" class="bg-secondary text-on-secondary py-section-md">
+      <div class="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-md border-b border-outline">
+          <div class="md:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="#F7F2E9" stroke-width="1.25"></circle>
+                <path d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z" stroke="#DCC9AD" stroke-width="1.5" stroke-linejoin="round"></path>
+                <circle cx="18" cy="18" r="2.2" fill="#F7F2E9"></circle>
+              </svg>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-secondary">Kottravai</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container max-w-xs text-pretty">
+              Sustainable handcrafted corporate gifting and bespoke artisan hampers crafted in India.
+            </p>
+          </div>
+          <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Shop</h3>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Home &amp; Living</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Textiles</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Wellness</a>
+            <a href="../shop/ShopCatalogue.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Eco Essentials</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Corporate Gifting</h3>
+            <a href="../create-hamper/CreateHamperBuilder.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Create a Hamper</a>
+            <a href="../home/KottravaiHome.html#corporate-gifting" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Employee &amp; Client Gifting</a>
+            <a href="../quote/RequestQuote.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">Request a Quote</a>
+            <a href="../about/AboutKottravai.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary hover:underline">About &amp; Sustainability</a>
+          </div>
+          <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-secondary-container mb-gutter-xs">Contact</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">www.kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary">hello@kottravai.in</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">Mon–Sat, 9:30 AM – 6:30 PM IST</p>
+          </div>
+        </div>
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container">© 2026 Kottravai. All rights reserved.</p>
+          <div class="flex items-center gap-gutter-lg">
+            <a href="#sustainability-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Privacy Policy</a>
+            <a href="#sustainability-top" data-design-text-token="body-sm" class="font-body text-body-sm text-secondary-container hover:text-on-secondary">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

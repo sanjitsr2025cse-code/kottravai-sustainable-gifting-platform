@@ -1,0 +1,51 @@
+{
+  "orders": [
+    {
+      "id": "ORD-2026-1045",
+      "quoteRef": "QT-2026-4810",
+      "client": "Veda Mobility Pvt Ltd",
+      "city": "Hyderabad",
+      "items": "Terracotta Chai Kulhad Set (45 units)",
+      "quoteApproved": false,
+      "total": 56250,
+      "status": "Submitted",
+      "date": "07 Dec 2026"
+    },
+    {
+      "id": "ORD-2026-1044",
+      "quoteRef": "QT-2026-4803",
+      "client": "Kaveri FinTech",
+      "city": "Chennai",
+      "items": "Mindful Wellness Box (80 units)",
+      "quoteApproved": false,
+      "total": 113240,
+      "status": "Under Review",
+      "date": "06 Dec 2026"
+    },
+    {
+      "id": "ORD-2026-1042",
+      "quoteRef": "QT-2026-4702",
+      "client": "Aarav Ventures",
+      "city": "Bengaluru",
+      "items": "Festive Woven Hamper (60 units)",
+      "quoteApproved": true,
+      "total": 136800,
+      "status": "Artisan Batching",
+      "date": "04 Dec 2026"
+    },
+    {
+      "id": "ORD-2026-1038",
+      "quoteRef": "QT-2026-4655",
+      "client": "Sahyadri Advisory",
+      "city": "Mumbai",
+      "items": "Executive Eco Desk Kit (120 units)",
+      "quoteApproved": true,
+      "total": 178200,
+      "status": "Dispatched",
+      "date": "19 Nov 2026"
+    }
+  ],
+  "quotes": [],
+  "hampers": [],
+  "contacts": []
+}
