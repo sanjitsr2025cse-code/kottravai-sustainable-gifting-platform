@@ -1,58 +1,69 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
+  loading?: 'eager' | 'lazy';
 }
 
-export function SafeImage({ src, alt, className = 'w-full h-full object-cover' }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = 'w-full h-full object-cover',
+  loading = 'eager',
+}: SafeImageProps) {
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(!src);
+  }, [src]);
+
+  if (failed || !src) {
     return (
       <div
         role="img"
         aria-label={alt}
-        className="w-full h-full bg-gradient-to-br from-surface-container via-surface-container-low to-surface-container-high flex flex-col items-center justify-center p-4 text-center"
+        className="w-full h-full bg-surface-container border border-outline-variant flex flex-col items-center justify-center p-4 text-center gap-2"
       >
-        <svg
-          width="36"
-          height="36"
-          viewBox="0 0 36 36"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+        <span
+          className="material-symbols-outlined text-error text-title-lg"
           aria-hidden="true"
-          className="mb-2 opacity-75"
         >
-          <circle cx="18" cy="18" r="16.5" stroke="#704B37" strokeWidth="1.25" />
-          <path
-            d="M18 7C14.5 12 14.5 20 18 29C21.5 20 21.5 12 18 7Z"
-            stroke="#8A3286"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M9.5 18.5C13.5 15.5 22.5 15.5 26.5 18.5"
-            stroke="#B76E4D"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="font-headline text-body-sm text-on-surface-variant line-clamp-2 max-w-[180px]">
-          {alt}
+          broken_image
+        </span>
+        <span className="font-body text-body-sm text-on-surface-variant line-clamp-2 max-w-[200px]">
+          {alt || 'Image failed to load'}
         </span>
       </div>
     );
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={className}
-    />
+    <div className="relative w-full h-full">
+      {!loaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-surface-container animate-pulse"
+        />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          console.error(`Failed to load image asset: ${src}`);
+          setFailed(true);
+        }}
+        className={`${className} transition-opacity duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
   );
 }

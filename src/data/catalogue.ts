@@ -1,28 +1,16 @@
 export const STITCH_IMAGES = {
-  heroArtisanMain:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDM3-IckE-uOt12EBNP0fxcxt2RPV8RK4c63vZ5SKTUxCGnwTzEmj6HejtwczMecqLsAVx7cq2FPcQMWR7kYUTDIk0cWIbIucu_DPg1hY8Pm_F2AcymSYT4Ih_trBmeOrLkpDL0t0SiaJF3S-qQadycmkUNkr-g8mXApSIRYEud5SoQOmjIj2T2Ebjf_zV7V4risyP-XmJOu7utJnjzJLA-HTkey3ewMW4I8N8289yYCYVGRECL1IOu_9fwCA',
-  heroTileHamper:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCUfI_uP7K3gpBE1OBS6HU8oOCTepNj_0d3V58Xg1zWNK95UPPRqptGS92WQk9KzQr-sQD0JGid_cO9BbP6mWw-62DRjb6Y2W_YzQ4g7rL-v-4hJ0Sy088j9Sqtn3rIXNxp482QcnP4sotFuMk75DtYRNfH2oRbcimgcfmq9zV7jVLK9wTM5mH9xYEqjiTqsza09M1dNofIY3lrfBlj5t8Te-C1TIz1XKF03pV2m0S9glZv6cRWQT7H95Mh',
-  heroTileCraft:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDACDSZooGKCQOegKlc27DcaOmumLaLpkA-lZfNavELCGCuWxgpWWWDAfWPbxVyuoeQB416itc4DdEG87_Jal1jhhEnUiMntKe2sQQUYo6H_msoLDXBkcFl93bg39V5aRNG2HHwSDwpMX-aLliuqZWD63UcSA_lX0oao3AU2PAXpjodkvdMoJydBqvVo0Pq1iT5eyFOw89z6JZ0ZlrKIAo3jM_yyIukq9RJDPWlD0MbSKmovWxKD7mnUgc',
-  catHomeLiving:
-    'https://lh3.googleusercontent.com/aida/ALJJyrC3VKKw074OiL6ebrq6el5ttbYONJ8-hcejIaMMrPA7f16V94Pr8I5so4e8pIJ7M_wwLZh9ylawZEmRT6vYcMBHzq43LZ2ubSjJLWaEKq5ptcZl8wLN-HdFtrqGT_Pgov5eGnsCzrEl56ldl51_D9EvDrgqeqF94xGXEZD2wIV3gWajhbHEs61Czf-5oMp-K_MCLX2Zd47dCLhYsUSqnhOxAD5Oiha-5xJyAvQRWvH3MPI-59UUZAE6K5w',
-  catTextiles:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAhgKfI9z-FatQo_IXwaP5y3rIi9WpLMRr4ZeaoDbylSt9s6egaHt9pWa1oNbFb3rFz-16lsI_I-1pYQncIOmDxq6oAwvu_nC7LNwSiS5TotBkQuWq-Y1cEquctRK52OdanZo52qo4Iok-RXO_EOXoDUiXtgOKUZieFQFYg2isU1LrL10ttPJCeqGtYi8r5udbMnGutjpmmI5Pkzza-EMqZCrCEiebzB--1FRe3PHBV6OdOPwYrRw',
-  catWellness:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAy-I-jKM3-aGfbmS3DnK_FmfmvrSzWYS3Gv3t_iL5gSdViFT2MuhDtKuHIKP9q3vhzT6squUOOIT6EDnQ9qhV586PpZa1bvXmuu84Rp_E26xE3Bp0mOVYc1D_FaH4uyVCZd39CIAAR9gqWFEo6EUB6g8vEhY2N7Ny7msLKtWHkz4MbTullW28-k83FI4KHO46ARZlxF9ET32F73paqvrc0phDuW0pgvGlHpHVxN5987MikbMts',
-  catEcoEssentials:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB3UetUQo0GdGqulvjeowQjA4yudRaTI2lp4zJ4F2_5GMwx2r681w_NTdliObqL26jY3o4xIzF-gQsqrE7Bn83A18jVnHWcs_JptItzYTt8bNSZOJIuX5GO0uWt5LCxW91JknfE07sLPzVDP9ykCHGZfQZ2FmO6BtnsLDXjMFyvEaesRYWvB6PY7wo0Qunl6XVt2sej7w5t1ZyUPdqNELr767dA95FFok7rr_5bUrNJFvN9ZubIWrlxjPD9YA',
-  catCorporateGifts:
-    'https://lh3.googleusercontent.com/aida/ALJJyrA9cq1KpYX5Arkztz11r_anItjcbu0wH0-Rjdf-rHmE8G7oEkA8Zfg5RxKGC5Y45FQEs2nZ3ROKfF6qu_7SwcNbTm2VPM1LHLYdU8cxXjha4BCdn4nI3oNxLcYbYiIlRWgbG0xQq7mkpPllASi16VixmDZbjtuCN333PxR51vsKMxngLOzcNp1lBfRTpj7mwAD5s18bVSrEYNFYFqLGQUCAy8dIdrz09kDHJpnWnJEv67XEa3azSkh4WaKIIvFG',
-  aboutArtisanStory:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBGHKjEXtg0CBVzzhB-cwbnxhX4Qe-eum4zlHIVKDL1vzqAl0SpV39VofgLVkBPXfZUdngYJRrhmlwra2ByM0SkBY06xeIqKIV3kOE84nE8B9Tt8b1KV4FtwdvAUPFt4FEHBFFZxYXTdd9-sPD2uCNJ5uwLDV_e1m19PSe0qWvB1KeyNfYsX9hOw6yRRlzHMDXc8R2Ay3Plxfbvhb_oLdJaRDSdYJgrNx5XLM83L-4ga-opMeDCNqMHKA2Ew_g',
-  hamperBuilderFlatlay:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAVlDZ_CWyLU_tM4ELwmGwFJMuz2un9Hv7Hngib3QX0ZzEs7YsVYEvWH2hKoC08L9Y2weiFuRtYA9vGbHWUGE-1vCk82_k1TLu9vlOaJ20n2hbd78O46nS9ujZtyW9GygIkPu-GAd1r0BqfiAjCEKzmyeYDOdl_ZbI9ycb1hfVBBo8-f6iIJFJxu6TM8rMq4Pzs1DhYwj1MAMAZZXrSbcZNzkq0QxGgKbLAiTG28mOW7C6ixCyCX596MfbnEnBXQJxg',
-  corporateGiftingLifestyle:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCmN2FPM7NhIbLNusQHJToxQN5P4_jxrPuBAVjSo0pNdFD3WOMWhomsU4NlfVM7oMOaJkT1UCKF4UMF5GNMn0MecO8lhNQU1flE-lEjaVMsVTTuapYsK0wPxc8AH058U30c5ZScs_iYa0dn5Khbxz8LE70Mm7YFxs_NN9IsV2o0HXB4f3vCv_dzN3S-8vyS4Anzdb_b9lGzbCPjm2pHxwfnWKhUc3EM2EEuYzmb490SIyBDUQmT7fF_T2ja3TnwO0idxIdwyq8',
-  sustainabilityMaterials:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAfao9iaw0Rz5Z33LI9GAu2PbdhCwaG-vFKDWw6oFDVz3FHYsRrySoSdths19MS59lvjx5Ufe6yZSlNa0m0P40DjqxqAbGKtAdP-6PDVIxPIm2ZoiplS3_yJHtuF-STszWKdryG-m8OD2HS87SEgiFAARtOAAeqcqgUuYS29Xa1eN9QB5w2GQQQxabCBzGkbICXNFKgW6UBLOWMz0HHk1fYlect8ZgRcdFmLV9fjS3tfl2Gtd0STK1VgQVznbTfSU3DtdA',
+  heroArtisanMain: '/images/artisan-weaving.jpg',
+  heroTileHamper: '/images/corporate-hamper.jpg',
+  heroTileCraft: '/images/hero-tile-craft.jpg',
+  catHomeLiving: '/images/terracotta-kulhads.jpg',
+  catTextiles: '/images/handloom-textiles.jpg',
+  catWellness: '/images/wellness-botanicals.jpg',
+  catEcoEssentials: '/images/cat-eco-essentials.jpg',
+  catCorporateGifts: '/images/cat-corporate-gifts.jpg',
+  aboutArtisanStory: '/images/about-artisan-story.jpg',
+  hamperBuilderFlatlay: '/images/eco-desk-flatlay.jpg',
+  corporateGiftingLifestyle: '/images/corporate-gifting-lifestyle.jpg',
+  sustainabilityMaterials: '/images/sustainability-materials.jpg',
 } as const;
 
 export type ProductCategory =

@@ -1,5 +1,6 @@
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
+import { CATALOGUE } from '../data/catalogue';
 
 export function CartPage() {
   const { cart, updateCartQty, removeFromCart, navigate, setQuotePrefill } = useStore();
@@ -68,7 +69,11 @@ export function CartPage() {
                 >
                   <div className="flex items-center gap-gutter-md">
                     <div className="w-24 h-24 rounded-sm overflow-hidden bg-surface-container shrink-0">
-                      <SafeImage src={item.img} alt={item.name} className="w-full h-full object-cover" />
+                      <SafeImage
+                        src={CATALOGUE.find((p) => p.id === item.id)?.img ?? item.img}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <div className="flex flex-col gap-gutter-xs">
                       <span className="font-label text-label-sm uppercase text-on-surface-variant">
