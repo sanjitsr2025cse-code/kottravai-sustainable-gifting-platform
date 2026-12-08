@@ -241,18 +241,18 @@ Kottravai aims to simplify sustainable gifting by making eco-conscious product d
 
 ---
 
-## 🤝 Contributing
+## 👨‍💻 Author
 
-Contributions and suggestions are welcome.
+**SANJIT SR**
 
-If you would like to contribute:
+Computer Science and Engineering  
+Sri Eshwar College of Engineering, Coimbatore
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Submit a pull request.
+**GitHub:** [@sanjitsr2025cse-code](https://github.com/sanjitsr2025cse-code)
 
 ---
+
+*Built with passion for sustainable innovation and smarter corporate gifting.*
 
 ## 📄 License
 
