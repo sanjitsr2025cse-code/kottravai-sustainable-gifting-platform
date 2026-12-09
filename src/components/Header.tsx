@@ -234,7 +234,7 @@ export function Header() {
               shopping_bag
             </span>
             {totalCartItems > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-mono text-[10px] leading-4 text-center tabular-nums">
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-label text-[10px] font-semibold leading-4 text-center tabular-nums">
                 {totalCartItems}
               </span>
             )}

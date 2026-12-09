@@ -51,8 +51,8 @@ export function AboutPage() {
               <span className="font-label text-label-sm uppercase text-on-surface-variant">
                 Artisan Craftsmanship
               </span>
-              <h2 className="font-editorial text-display-md-mobile md:text-display-md font-normal text-on-surface text-balance">
-                Every Piece Carries <em className="italic font-normal">a Maker&#39;s Hand.</em>
+              <h2 className="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
+                Every Piece Carries a Maker&#39;s Hand.
               </h2>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
                 Rather than mass-produced novelty items, Kottravai curates objects shaped by

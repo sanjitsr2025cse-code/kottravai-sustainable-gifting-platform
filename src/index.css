@@ -45,7 +45,6 @@
 
   --font-display: "Newsreader", Georgia, serif;
   --font-headline: "Newsreader", Georgia, serif;
-  --font-editorial: "Cormorant Garamond", Georgia, serif;
   --font-title: "DM Sans", sans-serif;
   --font-body: "DM Sans", sans-serif;
   --font-label: "DM Sans", sans-serif;
@@ -123,7 +122,7 @@
 
   --text-label-sm: 12px;
   --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 1.1px;
+  --text-label-sm--letter-spacing: 0.4px;
   --text-label-sm--font-weight: 600;
 
   --text-mono-sm: 12px;

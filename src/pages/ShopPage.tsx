@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import { CATALOGUE } from '../data/catalogue';
@@ -12,6 +12,8 @@ const CATEGORIES = [
   'Corporate Gifts',
 ] as const;
 
+const PAGE_SIZE = 20;
+
 export function ShopPage() {
   const {
     navigate,
@@ -22,12 +24,25 @@ export function ShopPage() {
   } = useStore();
 
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [shopCategoryFilter, shopSearchQuery, sortBy]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: CATALOGUE.length };
+    for (const p of CATALOGUE) {
+      counts[p.category] = (counts[p.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = shopSearchQuery.trim().toLowerCase();
     const list = CATALOGUE.filter((p) => {
       const matchCat = shopCategoryFilter === 'All' || p.category === shopCategoryFilter;
-      const haystack = `${p.name} ${p.category} ${p.shortDesc} ${p.materials}`.toLowerCase();
+      const haystack = `${p.name} ${p.category} ${p.shortDesc} ${p.materials} ${p.sku}`.toLowerCase();
       const matchQ = !q || haystack.includes(q);
       return matchCat && matchQ;
     });
@@ -40,6 +55,9 @@ export function ShopPage() {
     }
     return list;
   }, [shopCategoryFilter, shopSearchQuery, sortBy]);
+
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const remainingCount = Math.max(0, filteredProducts.length - visibleProducts.length);
 
   return (
     <div id="shop-top">
@@ -55,12 +73,13 @@ export function ShopPage() {
                 Discover the Collection
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
-                Handcrafted homeware, organic textiles, wellness rituals, and bespoke corporate gift
-                hampers—crafted in small batches for meaningful business gifting.
+                Handcrafted Mathalamparai coconut shell ware, Surandai terracotta pottery and clay
+                jewelry, Sankarankovil banana fiber totes, handloom textiles, and corporate hampers.
               </p>
             </div>
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-              Showing {filteredProducts.length} of {CATALOGUE.length} pieces
+            <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+              Showing {visibleProducts.length} of {filteredProducts.length} pieces (
+              {CATALOGUE.length} total)
             </span>
           </div>
         </div>
@@ -72,6 +91,7 @@ export function ShopPage() {
           <div className="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="Product Categories">
             {CATEGORIES.map((cat) => {
               const active = shopCategoryFilter === cat;
+              const count = categoryCounts[cat] ?? 0;
               return (
                 <button
                   key={cat}
@@ -81,11 +101,11 @@ export function ShopPage() {
                   onClick={() => setShopCategoryFilter(cat)}
                   className={
                     active
-                      ? 'px-gutter-md py-gutter-xs rounded-sm bg-secondary text-on-secondary font-label text-label-md whitespace-nowrap'
-                      : 'px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high whitespace-nowrap'
+                      ? 'px-gutter-md py-gutter-xs rounded-sm bg-secondary text-on-secondary font-label text-label-md whitespace-nowrap tabular-nums'
+                      : 'px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface font-label text-label-md hover:bg-surface-container-high whitespace-nowrap tabular-nums'
                   }
                 >
-                  {cat}
+                  {cat} ({count})
                 </button>
               );
             })}
@@ -103,7 +123,7 @@ export function ShopPage() {
                 type="search"
                 value={shopSearchQuery}
                 onChange={(e) => setShopSearchQuery(e.target.value)}
-                placeholder="Search products or materials..."
+                placeholder="Search coconut, clay, textiles..."
                 className="w-full sm:w-64 pl-10 pr-gutter-md py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </label>
@@ -144,57 +164,79 @@ export function ShopPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
-            {filteredProducts.map((product) => (
-              <article
-                key={product.id}
-                className="group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant"
-              >
+          <div className="flex flex-col gap-gutter-xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+              {visibleProducts.map((product) => (
+                <article
+                  key={product.id}
+                  className="group bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant"
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/product/${product.id}`)}
+                    className="aspect-[4/5] bg-surface-container overflow-hidden block w-full text-left"
+                  >
+                    <SafeImage
+                      src={product.img}
+                      alt={product.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
+                    />
+                  </button>
+                  <div className="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                        {product.category}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/product/${product.id}`)}
+                        className="text-left hover:text-primary transition-colors"
+                      >
+                        <h2 className="font-title text-title-md text-on-surface">{product.name}</h2>
+                      </button>
+                      <p className="font-body text-body-sm text-on-surface-variant text-balance">
+                        {product.shortDesc}
+                      </p>
+                    </div>
+                    <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                      <span className="font-label text-label-md tabular-nums text-on-surface">
+                        ₹{product.price.toLocaleString('en-IN')} ·{' '}
+                        <span className="text-body-sm font-normal text-on-surface-variant">
+                          MOQ {product.moq}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/product/${product.id}`)}
+                        className="font-label text-label-md text-primary hover:underline whitespace-nowrap"
+                      >
+                        View Details
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {remainingCount > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-gutter-md pt-gutter-md">
                 <button
                   type="button"
-                  onClick={() => navigate(`/product/${product.id}`)}
-                  className="aspect-[4/5] bg-surface-container overflow-hidden block w-full text-left"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="px-gutter-xl py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-on-primary-container transition-colors whitespace-nowrap"
                 >
-                  <SafeImage
-                    src={product.img}
-                    alt={product.name}
-                    className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                  />
+                  Load {Math.min(PAGE_SIZE, remainingCount)} More Pieces ({remainingCount} remaining)
                 </button>
-                <div className="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
-                  <div className="flex flex-col gap-gutter-xs">
-                    <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                      {product.category}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/product/${product.id}`)}
-                      className="text-left hover:text-primary transition-colors"
-                    >
-                      <h2 className="font-title text-title-md text-on-surface">{product.name}</h2>
-                    </button>
-                    <p className="font-body text-body-sm text-on-surface-variant text-balance">
-                      {product.shortDesc}
-                    </p>
-                  </div>
-                  <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
-                    <span className="font-label text-label-md tabular-nums text-on-surface">
-                      ₹{product.price.toLocaleString('en-IN')} ·{' '}
-                      <span className="font-mono text-mono-sm text-on-surface-variant">
-                        MOQ {product.moq}
-                      </span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/product/${product.id}`)}
-                      className="font-label text-label-md text-primary hover:underline whitespace-nowrap"
-                    >
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(filteredProducts.length)}
+                  className="px-gutter-lg py-gutter-sm border border-outline bg-surface text-on-surface rounded-sm font-label text-label-md hover:bg-surface-container-low transition-colors whitespace-nowrap"
+                >
+                  Show All {filteredProducts.length} Pieces
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

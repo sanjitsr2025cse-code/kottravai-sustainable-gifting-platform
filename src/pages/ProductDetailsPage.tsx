@@ -37,7 +37,8 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
   const cleanQty = Math.max(product.moq, qty || product.moq);
   const estimatedSubtotal = cleanQty * product.price;
 
-  const relatedProducts = CATALOGUE.filter((p) => p.id !== product.id).slice(0, 4);
+  const sameCat = CATALOGUE.filter((p) => p.id !== product.id && p.category === product.category);
+  const relatedProducts = (sameCat.length >= 4 ? sameCat : CATALOGUE.filter((p) => p.id !== product.id)).slice(0, 4);
 
   const toggleCustomOption = (opt: string) => {
     setSelectedCustom((prev) =>
@@ -192,7 +193,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between">
                 <span className="font-label text-label-md text-on-surface">Select Quantity</span>
-                <span className="font-mono text-mono-sm tabular-nums text-primary">
+                <span className="font-label text-label-md tabular-nums text-primary">
                   Est. ₹{estimatedSubtotal.toLocaleString('en-IN')}
                 </span>
               </div>
@@ -207,8 +208,8 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                       onClick={() => setQty(preset)}
                       className={
                         active
-                          ? 'px-gutter-md py-gutter-xs rounded-sm border border-primary bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums'
-                          : 'px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-low text-on-surface font-mono text-mono-sm tabular-nums hover:border-secondary'
+                          ? 'px-gutter-md py-gutter-xs rounded-sm border border-primary bg-primary-container text-on-primary-container font-label text-label-md tabular-nums'
+                          : 'px-gutter-md py-gutter-xs rounded-sm border border-outline-variant bg-surface-container-low text-on-surface font-label text-label-md tabular-nums hover:border-secondary'
                       }
                     >
                       {preset}
@@ -226,7 +227,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                   value={qty}
                   onChange={(e) => setQty(Number(e.target.value))}
                   onBlur={() => setQty((prev) => Math.max(product.moq, prev || product.moq))}
-                  className="w-24 px-gutter-sm py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm font-mono text-mono-sm tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="w-24 px-gutter-sm py-gutter-xs bg-surface-container-low border border-outline-variant rounded-sm font-body text-body-sm tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
               <p className="font-body text-body-sm text-on-surface-variant">
@@ -318,7 +319,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                 </div>
                 <div className="pt-gutter-sm flex justify-between gap-gutter-md">
                   <dt className="font-body text-body-sm text-on-surface-variant">Dimensions</dt>
-                  <dd className="font-mono text-mono-sm text-on-surface text-right tabular-nums">
+                  <dd className="font-body text-body-sm text-on-surface text-right tabular-nums">
                     {product.dimensions}
                   </dd>
                 </div>
@@ -394,7 +395,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                   <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
                     <span className="font-label text-label-md tabular-nums text-on-surface">
                       ₹{rel.price.toLocaleString('en-IN')} ·{' '}
-                      <span className="font-mono text-mono-sm text-on-surface-variant">
+                      <span className="text-body-sm font-normal text-on-surface-variant">
                         MOQ {rel.moq}
                       </span>
                     </span>

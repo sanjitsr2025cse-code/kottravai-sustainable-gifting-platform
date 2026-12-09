@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PhotoTrailSection } from '../components/PhotoTrailSection';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import { CATALOGUE, STITCH_IMAGES, type ProductCategory } from '../data/catalogue';
@@ -7,7 +8,12 @@ export function HomePage() {
   const { navigate, setShopCategoryFilter, setQuotePrefill } = useStore();
   const [filmOpen, setFilmOpen] = useState(false);
 
-  const featuredProducts = CATALOGUE.slice(0, 4);
+  const featuredProducts = [
+    CATALOGUE.find((p) => p.id === 'kulhad-set'),
+    CATALOGUE.find((p) => p.id === 'indigo-cotton-throw'),
+    CATALOGUE.find((p) => p.id === 'wellness-box'),
+    CATALOGUE.find((p) => p.id === 'festive-hamper'),
+  ].filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const goToCategory = (category: ProductCategory | 'All') => {
     setShopCategoryFilter(category);
@@ -75,7 +81,7 @@ export function HomePage() {
                     Studio Film: Weaving Natural Cane Hampers
                   </span>
                 </div>
-                <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <span className="font-label text-label-md text-on-surface-variant tabular-nums">
                   01:18
                 </span>
               </button>
@@ -357,7 +363,7 @@ export function HomePage() {
                   <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
                     <span className="font-label text-label-md tabular-nums text-on-surface">
                       ₹{product.price.toLocaleString('en-IN')} ·{' '}
-                      <span className="font-mono text-mono-sm text-on-surface-variant">
+                      <span className="text-body-sm font-normal text-on-surface-variant">
                         MOQ {product.moq}
                       </span>
                     </span>
@@ -400,8 +406,8 @@ export function HomePage() {
             <span className="font-label text-label-md uppercase text-on-surface-variant">
               About Kottravai
             </span>
-            <h2 className="font-editorial text-display-md-mobile md:text-display-md font-normal text-on-surface text-balance">
-              Rooted in Craft. <em className="italic font-normal">Made with Purpose.</em>
+            <h2 className="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
+              Rooted in Craft. Made with Purpose.
             </h2>
             <p className="font-body text-body-lg text-on-surface-variant text-pretty">
               Kottravai brings together regional Indian craftsmanship and contemporary corporate
@@ -434,8 +440,8 @@ export function HomePage() {
               <span className="font-label text-label-md uppercase text-on-surface-variant">
                 Bespoke Curation
               </span>
-              <h2 className="font-editorial text-display-md-mobile md:text-display-md font-normal text-on-surface text-balance">
-                Make It <em className="italic font-normal">Personal.</em>
+              <h2 className="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
+                Make It Personal.
               </h2>
               <p className="font-body text-body-lg text-on-surface-variant text-pretty">
                 Combine handcrafted homeware, textiles, and wellness pieces into a custom hamper
@@ -444,19 +450,19 @@ export function HomePage() {
 
               <ol className="flex flex-col gap-gutter-md w-full border-t border-outline-variant pt-gutter-lg">
                 <li className="flex items-baseline gap-gutter-md">
-                  <span className="font-mono text-mono-sm text-on-surface-variant">01</span>
+                  <span className="font-label text-label-md tabular-nums text-on-surface-variant">01</span>
                   <span className="font-body text-body-md text-on-surface">
                     Choose your woven box, linen pouch, or kraft presentation
                   </span>
                 </li>
                 <li className="flex items-baseline gap-gutter-md">
-                  <span className="font-mono text-mono-sm text-on-surface-variant">02</span>
+                  <span className="font-label text-label-md tabular-nums text-on-surface-variant">02</span>
                   <span className="font-body text-body-md text-on-surface">
                     Mix and match sustainable products across our catalogue
                   </span>
                 </li>
                 <li className="flex items-baseline gap-gutter-md">
-                  <span className="font-mono text-mono-sm text-on-surface-variant">03</span>
+                  <span className="font-label text-label-md tabular-nums text-on-surface-variant">03</span>
                   <span className="font-body text-body-md text-on-surface">
                     Add custom greeting cards, sleeves, and subtle logo branding
                   </span>
@@ -536,7 +542,7 @@ export function HomePage() {
                 onClick={() => navigate('/recommendations')}
                 className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap"
               >
-                AI Gift Matcher
+                Gift Finder
               </button>
             </div>
           </div>
@@ -606,11 +612,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 10: FINAL CTA */}
-      <section id="final-cta" className="bg-surface-container-high py-section-lg">
-        <div className="max-w-[820px] mx-auto px-gutter-md text-center flex flex-col items-center gap-gutter-lg">
-          <h2 className="font-editorial text-display-md-mobile md:text-display-md font-normal text-on-secondary-container text-balance">
-            Give Better. <em className="italic font-normal">Gift Thoughtfully.</em>
+      {/* SECTION 10: FINAL CTA WITH CURSOR PHOTO TRAIL */}
+      <PhotoTrailSection id="final-cta" className="bg-surface-container-high py-section-lg">
+        <div className="max-w-[820px] mx-auto px-gutter-md text-center flex flex-col items-center gap-gutter-lg py-gutter-lg">
+          <h2 className="font-display text-display-md-mobile md:text-display-md text-on-secondary-container text-balance">
+            Give Better. Gift Thoughtfully.
           </h2>
           <p className="font-body text-body-lg text-on-secondary-container text-pretty">
             Discover thoughtful corporate gifting solutions with Kottravai. Share your quantity,
@@ -624,7 +630,7 @@ export function HomePage() {
             Start Your Gifting Journey
           </button>
         </div>
-      </section>
+      </PhotoTrailSection>
 
       {/* STUDIO FILM PREVIEW MODAL */}
       {filmOpen && (
@@ -669,7 +675,7 @@ export function HomePage() {
                 <p className="font-body text-body-sm">
                   00:00 Sun-dried palmyra strips · 00:34 Hand-braided frames · 01:02 Unbleached cotton finishing
                 </p>
-                <span className="font-mono text-mono-sm tabular-nums shrink-0">01:18</span>
+                <span className="font-label text-label-md tabular-nums shrink-0">01:18</span>
               </div>
             </div>
             <div className="p-gutter-md bg-surface-container-low flex flex-wrap items-center justify-between gap-gutter-md">

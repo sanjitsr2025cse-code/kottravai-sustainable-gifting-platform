@@ -86,7 +86,7 @@ export function CartPage() {
                       >
                         {item.name}
                       </button>
-                      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                      <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                         ₹{item.price.toLocaleString('en-IN')} / unit · MOQ {item.moq}
                       </span>
                     </div>
@@ -102,7 +102,7 @@ export function CartPage() {
                       >
                         −
                       </button>
-                      <span className="w-12 text-center font-mono text-mono-sm tabular-nums text-on-surface">
+                      <span className="w-12 text-center font-label text-label-md tabular-nums text-on-surface">
                         {item.qty}
                       </span>
                       <button
@@ -142,7 +142,7 @@ export function CartPage() {
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between">
                 <span className="font-body text-body-md text-on-surface-variant">Total Units</span>
-                <span className="font-mono text-mono-sm tabular-nums text-on-surface">
+                <span className="font-label text-label-md tabular-nums text-on-surface">
                   {totalUnits} units
                 </span>
               </div>

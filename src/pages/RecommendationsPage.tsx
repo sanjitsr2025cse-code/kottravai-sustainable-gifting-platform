@@ -102,26 +102,24 @@ export function RecommendationsPage() {
       <section className="bg-surface-container-low border-b border-outline-variant py-section-md">
         <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
           <div className="max-w-2xl flex flex-col gap-gutter-sm">
-            <span className="font-label text-label-sm uppercase text-on-surface-variant">
-              Intelligent Gifting Assistant
+            <span className="font-label text-label-md text-on-surface-variant">
+              Corporate Gift Finder
             </span>
             <h1 className="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
               Find Gifts Matched to Your Brief
             </h1>
             <p className="font-body text-body-md text-on-surface-variant text-pretty">
-              Share your occasion, budget, quantity, and material priorities. Our recommendation
-              service scores our live catalogue using transparent weighted attribute matching and
-              on-demand AI curation notes.
+              Share your occasion, budget, quantity, and material priorities to compare handcrafted
+              corporate gift sets curated for your team.
             </p>
           </div>
-          <div className="bg-surface border border-outline-variant rounded-sm px-gutter-md py-gutter-sm flex items-center gap-gutter-sm shrink-0 self-start lg:self-auto">
-            <span className="material-symbols-outlined text-primary text-title-md" aria-hidden="true">
-              tune
-            </span>
-            <span className="font-mono text-mono-sm text-on-surface-variant">
-              Model: Weighted Attribute &amp; Budget Matcher v1
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap self-start lg:self-auto"
+          >
+            Browse Full Catalogue
+          </button>
         </div>
       </section>
 
@@ -161,7 +159,7 @@ export function RecommendationsPage() {
                   <span className="font-label text-label-md text-on-surface">
                     Budget per Gift (INR)
                   </span>
-                  <span className="font-mono text-mono-sm tabular-nums text-primary">
+                  <span className="font-label text-label-md tabular-nums text-primary">
                     ₹{brief.budget.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -176,7 +174,7 @@ export function RecommendationsPage() {
                   }
                   className="w-full accent-primary"
                 />
-                <div className="flex justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <div className="flex justify-between font-body text-body-sm text-on-surface-variant tabular-nums">
                   <span>₹800</span>
                   <span>₹3,000</span>
                 </div>
@@ -303,8 +301,8 @@ export function RecommendationsPage() {
           <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
               <div>
-                <h2 className="font-editorial text-headline-lg-mobile md:text-headline-lg font-normal text-on-surface">
-                  Ranked <em className="italic font-normal">Matches</em> for Your Team
+                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
+                  Ranked Matches for Your Team
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant mt-1">
                   Showing ranked matches for {brief.occasion} · {brief.qty} units · up to ₹
@@ -374,11 +372,11 @@ export function RecommendationsPage() {
                     <div className="md:col-span-8 p-gutter-lg flex flex-col justify-between gap-gutter-md">
                       <div className="flex flex-col gap-gutter-xs">
                         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                          <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                          <span className="font-label text-label-md text-on-surface-variant">
                             #{idx + 1} · {item.product.category}
                           </span>
-                          <span className="font-mono text-mono-sm tabular-nums bg-primary-container text-on-primary-container px-gutter-sm py-0.5 rounded-sm">
-                            {item.score}% Match
+                          <span className="font-label text-label-md tabular-nums text-primary">
+                            {item.score}% match
                           </span>
                         </div>
                         <h3 className="font-headline text-headline-md text-on-surface">
@@ -390,15 +388,15 @@ export function RecommendationsPage() {
                       </div>
 
                       <div className="bg-surface border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-1">
-                        <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                          Why This Matches
+                        <span className="font-label text-label-md text-on-surface-variant">
+                          Why it fits
                         </span>
                         <p className="font-body text-body-sm text-on-surface">
                           {item.reasons.join(' · ')}
                         </p>
                         {aiNote && (
                           <p className="font-body text-body-sm text-primary border-t border-outline-variant pt-1 mt-1">
-                            <strong>AI Note:</strong> {aiNote}
+                            <strong>Curator Note:</strong> {aiNote}
                           </p>
                         )}
                       </div>
@@ -406,7 +404,7 @@ export function RecommendationsPage() {
                       <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-outline-variant">
                         <span className="font-label text-label-md tabular-nums text-on-surface">
                           ₹{item.product.price.toLocaleString('en-IN')} / unit ·{' '}
-                          <span className="font-mono text-mono-sm text-on-surface-variant">
+                          <span className="text-body-sm font-normal text-on-surface-variant">
                             MOQ {item.product.moq}
                           </span>
                         </span>

@@ -92,8 +92,8 @@ export function SustainabilityPage() {
             </div>
           </div>
           <div className="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
-            <h2 className="font-editorial text-headline-lg-mobile md:text-headline-lg font-normal text-on-surface text-balance">
-              Explore Products <em className="italic font-normal">Built to Be Kept.</em>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Explore Products Built to Be Kept.
             </h2>
             <p className="font-body text-body-md text-on-surface-variant text-pretty">
               Browse our full catalogue to inspect materials, origins, and care details for every

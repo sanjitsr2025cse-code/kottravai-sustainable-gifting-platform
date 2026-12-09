@@ -627,12 +627,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
       .catch((err) => handleFirestoreError(err, OperationType.LIST, 'hampers'));
 
-    getDocs(query(collection(db, 'products'), limit(50)))
+    getDocs(query(collection(db, 'products'), limit(150)))
       .then((snap) => {
         if (!snap.empty) {
-          const list = snap.docs.map((d) => {
+          const byId = new Map<string, CatalogueProductRecord>(
+            DEFAULT_CATALOGUE_PRODUCTS.map((p) => [p.id, p]),
+          );
+          for (const d of snap.docs) {
             const data = d.data();
-            return {
+            const item: CatalogueProductRecord = {
               id: String(data.id || d.id),
               sku: String(data.sku || ''),
               name: String(data.name || ''),
@@ -644,8 +647,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               materials: typeof data.materials === 'string' ? data.materials : undefined,
               leadTime: typeof data.leadTime === 'string' ? data.leadTime : undefined,
             };
-          });
-          setCatalogueProducts(list);
+            byId.set(item.id, item);
+          }
+          setCatalogueProducts(Array.from(byId.values()));
         }
       })
       .catch((err) => handleFirestoreError(err, OperationType.LIST, 'products'));

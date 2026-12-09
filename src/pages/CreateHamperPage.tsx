@@ -154,7 +154,7 @@ export function CreateHamperPage() {
                 Bespoke B2B Hamper Builder
               </span>
               <h1 className="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
-                Curate a Gift That <em className="italic font-normal text-secondary">Feels Personal.</em>
+                Curate a Gift That Feels Personal.
               </h1>
               <p className="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
                 Select your occasion, pair sustainable handcrafted pieces, and add subtle corporate
@@ -164,11 +164,11 @@ export function CreateHamperPage() {
 
             <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 gap-gutter-md border-t border-outline-variant pt-gutter-md lg:border-t-0 lg:pt-0">
               <div className="flex flex-col gap-gutter-xs border-t-2 border-primary pt-gutter-xs">
-                <span className="font-mono text-mono-sm text-primary">01</span>
+                <span className="font-label text-label-md tabular-nums text-primary">01</span>
                 <span className="font-label text-label-md text-on-surface">Occasion</span>
               </div>
               <div className="flex flex-col gap-gutter-xs border-t-2 border-primary pt-gutter-xs">
-                <span className="font-mono text-mono-sm text-primary">02</span>
+                <span className="font-label text-label-md tabular-nums text-primary">02</span>
                 <span className="font-label text-label-md text-on-surface">Products</span>
               </div>
               <div
@@ -179,7 +179,7 @@ export function CreateHamperPage() {
                 }`}
               >
                 <span
-                  className={`font-mono text-mono-sm ${
+                  className={`font-label text-label-md tabular-nums ${
                     branding.length > 0 || companyCity.trim()
                       ? 'text-primary'
                       : 'text-on-surface-variant'
@@ -195,7 +195,7 @@ export function CreateHamperPage() {
                 }`}
               >
                 <span
-                  className={`font-mono text-mono-sm ${
+                  className={`font-label text-label-md tabular-nums ${
                     confirmedHamper ? 'text-primary' : 'text-on-surface-variant'
                   }`}
                 >
@@ -222,8 +222,8 @@ export function CreateHamperPage() {
             {/* STEP 1 */}
             <div className="flex flex-col gap-gutter-lg pb-gutter-xl border-b border-outline-variant">
               <div>
-                <span className="font-mono text-mono-sm text-on-surface-variant block mb-gutter-xs">
-                  STEP 01
+                <span className="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">
+                  Step 01
                 </span>
                 <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
                   Occasion &amp; Presentation
@@ -295,8 +295,8 @@ export function CreateHamperPage() {
             <div className="flex flex-col gap-gutter-lg pb-gutter-xl border-b border-outline-variant">
               <div className="flex flex-col gap-gutter-md">
                 <div>
-                  <span className="font-mono text-mono-sm text-on-surface-variant block mb-gutter-xs">
-                    STEP 02
+                  <span className="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">
+                    Step 02
                   </span>
                   <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
                     Select Handcrafted Pieces
@@ -362,8 +362,8 @@ export function CreateHamperPage() {
             {/* STEP 3 */}
             <div className="flex flex-col gap-gutter-lg">
               <div>
-                <span className="font-mono text-mono-sm text-on-surface-variant block mb-gutter-xs">
-                  STEP 03
+                <span className="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">
+                  Step 03
                 </span>
                 <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
                   Personalization &amp; Batch Details
@@ -474,7 +474,7 @@ export function CreateHamperPage() {
               <div className="flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-label text-label-md text-on-surface">Included Pieces</span>
-                  <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                  <span className="font-label text-label-md text-on-surface-variant tabular-nums">
                     {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
                   </span>
                 </div>
@@ -493,7 +493,7 @@ export function CreateHamperPage() {
                           <p className="font-body text-body-sm text-on-surface truncate">
                             {item.name}
                           </p>
-                          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                          <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
                             ₹{item.price.toLocaleString('en-IN')} × {item.qty}
                           </span>
                         </div>
@@ -534,7 +534,7 @@ export function CreateHamperPage() {
                   <span className="font-body text-body-sm text-on-surface-variant">
                     Batch Quantity
                   </span>
-                  <span className="font-mono text-mono-sm tabular-nums text-on-surface">
+                  <span className="font-label text-label-md tabular-nums text-on-surface">
                     {cleanBatchQty} units
                   </span>
                 </div>
