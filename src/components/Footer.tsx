@@ -122,9 +122,31 @@ export function Footer() {
         </div>
 
         <div className="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
-          <p className="font-body text-body-sm text-secondary-container">
-            © 2026 Kottravai. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-gutter-sm gap-y-gutter-xs font-body text-body-sm text-secondary-container">
+            <span>© 2026 Kottravai. All rights reserved.</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Developed by{' '}
+              <a
+                href="https://www.linkedin.com/in/sanjitsr2025cse"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-on-secondary hover:underline underline-offset-4"
+              >
+                Sanjit SR
+              </a>{' '}
+              (
+              <a
+                href="https://github.com/sanjitsr2025cse-code"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-on-secondary hover:underline underline-offset-4"
+              >
+                GitHub
+              </a>
+              )
+            </span>
+          </div>
           <div className="flex items-center gap-gutter-lg">
             <a
               href={user ? '/dashboard' : '/login'}

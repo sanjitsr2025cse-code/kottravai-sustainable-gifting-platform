@@ -2,6 +2,14 @@ import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import { STITCH_IMAGES } from '../data/catalogue';
 
+const KOTTRAVAI_SOCIALS = [
+  { name: 'Instagram', href: 'https://www.instagram.com/kottravai_in/' },
+  { name: 'LinkedIn', href: 'https://in.linkedin.com/company/kottravai' },
+  { name: 'YouTube', href: 'https://www.youtube.com/@Kottravai_in' },
+  { name: 'X', href: 'https://x.com/kottravai_in' },
+  { name: 'Facebook', href: 'https://www.facebook.com/people/Kottravai/61582600756315/' },
+] as const;
+
 export function AboutPage() {
   const { navigate } = useStore();
 
@@ -27,6 +35,7 @@ export function AboutPage() {
               <SafeImage
                 src={STITCH_IMAGES.aboutArtisanStory}
                 alt="Master craftswoman weaving a natural fiber basket in her sunlit studio"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -43,6 +52,7 @@ export function AboutPage() {
                 <SafeImage
                   src={STITCH_IMAGES.heroArtisanMain}
                   alt="Women artisans weaving palm-leaf baskets together in a sunlit workshop"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -114,8 +124,64 @@ export function AboutPage() {
               <SafeImage
                 src={STITCH_IMAGES.heroTileCraft}
                 alt="Artisan hands shaping clay on a pottery wheel"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SOCIAL CHANNELS & PLATFORM CREDIT */}
+      <section className="bg-surface-container-low border-t border-outline-variant py-section-md">
+        <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+          <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-gutter-lg">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                Follow Kottravai
+              </span>
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Connect Across Social Channels
+              </h2>
+            </div>
+
+            <nav aria-label="Kottravai social links" className="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+              {KOTTRAVAI_SOCIALS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-title text-title-lg text-on-surface hover:text-primary hover:underline underline-offset-4 transition-colors py-gutter-xs"
+                >
+                  {social.name}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div className="pt-gutter-lg border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm text-body-sm font-body text-on-surface-variant">
+            <span>
+              Platform developed by <strong className="font-medium text-on-surface">Sanjit SR</strong>
+            </span>
+            <div className="flex items-center gap-gutter-md">
+              <a
+                href="https://www.linkedin.com/in/sanjitsr2025cse"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-on-surface hover:text-primary hover:underline underline-offset-4 transition-colors"
+              >
+                LinkedIn
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://github.com/sanjitsr2025cse-code"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-on-surface hover:text-primary hover:underline underline-offset-4 transition-colors"
+              >
+                GitHub
+              </a>
             </div>
           </div>
         </div>
