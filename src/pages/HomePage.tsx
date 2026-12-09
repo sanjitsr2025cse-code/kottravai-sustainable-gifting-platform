@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { PhotoTrailSection } from '../components/PhotoTrailSection';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
@@ -6,7 +5,6 @@ import { CATALOGUE, STITCH_IMAGES, type ProductCategory } from '../data/catalogu
 
 export function HomePage() {
   const { navigate, setShopCategoryFilter, setQuotePrefill } = useStore();
-  const [filmOpen, setFilmOpen] = useState(false);
 
   const featuredProducts = [
     CATALOGUE.find((p) => p.id === 'kulhad-set'),
@@ -59,32 +57,15 @@ export function HomePage() {
           </div>
 
           {/* Right Hybrid Visual Composition (7 cols) */}
-          <div className="lg:col-span-7 grid grid-cols-12 gap-gutter-md items-end">
-            <div className="col-span-8 relative rounded-sm overflow-hidden bg-surface-container">
-              <div className="aspect-[4/3] overflow-hidden">
+          <div className="lg:col-span-7 grid grid-cols-12 gap-gutter-md items-stretch">
+            <div className="col-span-8 rounded-sm overflow-hidden bg-surface-container">
+              <div className="aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden">
                 <SafeImage
                   src={STITCH_IMAGES.heroArtisanMain}
                   alt="Indian artisans weaving natural palm-leaf and cane gift baskets in a sunlit workshop"
                   className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover hover:scale-105"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => setFilmOpen(true)}
-                className="w-full p-gutter-md bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-gutter-md text-left hover:bg-surface-container transition-colors duration-state-change"
-              >
-                <div className="flex items-center gap-gutter-sm">
-                  <span className="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">
-                    play_circle
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface">
-                    Studio Film: Weaving Natural Cane Hampers
-                  </span>
-                </div>
-                <span className="font-label text-label-md text-on-surface-variant tabular-nums">
-                  01:18
-                </span>
-              </button>
             </div>
 
             <div className="col-span-4 flex flex-col gap-gutter-md">
@@ -631,71 +612,6 @@ export function HomePage() {
           </button>
         </div>
       </PhotoTrailSection>
-
-      {/* STUDIO FILM PREVIEW MODAL */}
-      {filmOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-on-surface/75 flex items-center justify-center p-gutter-md"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="studio-film-title"
-          onClick={() => setFilmOpen(false)}
-        >
-          <div
-            className="bg-surface border border-outline-variant rounded-sm max-w-2xl w-full overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-gutter-md border-b border-outline-variant flex items-center justify-between">
-              <div>
-                <span className="font-label text-label-sm uppercase text-on-surface-variant block">
-                  Artisan Cluster Documentary · Tamil Nadu &amp; Karnataka
-                </span>
-                <h3 id="studio-film-title" className="font-headline text-headline-md text-on-surface">
-                  Weaving Natural Cane Hampers
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFilmOpen(false)}
-                aria-label="Close studio film preview"
-                className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container"
-              >
-                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                  close
-                </span>
-              </button>
-            </div>
-            <div className="aspect-[16/9] bg-surface-container relative">
-              <SafeImage
-                src={STITCH_IMAGES.heroArtisanMain}
-                alt="Artisans weaving palm-leaf and cane hampers"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-0 inset-x-0 bg-on-surface/85 text-surface p-gutter-md flex items-center justify-between gap-gutter-md">
-                <p className="font-body text-body-sm">
-                  00:00 Sun-dried palmyra strips · 00:34 Hand-braided frames · 01:02 Unbleached cotton finishing
-                </p>
-                <span className="font-label text-label-md tabular-nums shrink-0">01:18</span>
-              </div>
-            </div>
-            <div className="p-gutter-md bg-surface-container-low flex flex-wrap items-center justify-between gap-gutter-md">
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Every woven hamper box sustains 6–8 hours of regional handcraft.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setFilmOpen(false);
-                  navigate('/create-hamper');
-                }}
-                className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-on-primary-container whitespace-nowrap"
-              >
-                Build a Cane Hamper
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
