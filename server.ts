@@ -626,6 +626,7 @@ Return a JSON object with:
 
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
+    app.use('/images', express.static(path.join(__dirname, 'public', 'images'), { maxAge: '7d' }));
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -633,8 +634,19 @@ Return a JSON object with:
     app.use(vite.middlewares);
   } else {
     const distDir = path.join(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use('/images', express.static(path.join(distDir, 'images'), { maxAge: '7d' }));
+    app.use(
+      express.static(distDir, {
+        maxAge: '1d',
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }),
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

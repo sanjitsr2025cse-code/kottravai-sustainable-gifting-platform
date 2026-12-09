@@ -133,6 +133,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                 key={activeImage.src}
                 src={activeImage.src}
                 alt={activeImage.alt}
+                fetchPriority="high"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover"
               />
             </div>
@@ -376,6 +377,7 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                   <SafeImage
                     src={rel.img}
                     alt={rel.name}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
                   />
                 </button>

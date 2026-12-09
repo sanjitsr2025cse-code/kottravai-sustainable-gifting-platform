@@ -5,6 +5,7 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function SafeImage({
@@ -12,6 +13,7 @@ export function SafeImage({
   alt,
   className = 'w-full h-full object-cover',
   loading = 'eager',
+  fetchPriority = 'auto',
 }: SafeImageProps) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -53,7 +55,7 @@ export function SafeImage({
       {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-surface-container animate-pulse"
+          className="absolute inset-0 bg-surface-container"
         />
       )}
       <img
@@ -61,6 +63,7 @@ export function SafeImage({
         src={src}
         alt={alt}
         loading={loading}
+        fetchPriority={fetchPriority}
         decoding="async"
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
@@ -68,7 +71,7 @@ export function SafeImage({
           console.error(`Failed to load image asset: ${src}`);
           setFailed(true);
         }}
-        className={`${className} transition-opacity duration-300 ${
+        className={`${className} transition-opacity duration-150 ${
           loaded ? 'opacity-100' : 'opacity-0'
         }`}
       />

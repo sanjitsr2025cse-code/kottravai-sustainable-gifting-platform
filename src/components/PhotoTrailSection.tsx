@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useCallback, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { STITCH_IMAGES } from '../data/catalogue';
 
 interface TrailPhoto {
@@ -56,6 +56,17 @@ export function PhotoTrailSection({
   const lastPosRef = useRef<{ x: number; y: number } | null>(null);
   const nextIdRef = useRef(0);
   const imgIdxRef = useRef(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const src of TRAIL_IMAGES) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLElement>) => {

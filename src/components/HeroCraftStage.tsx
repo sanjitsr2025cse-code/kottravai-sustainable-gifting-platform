@@ -93,6 +93,7 @@ function HeroCrossfadeFrame({
             alt={slide.alt}
             aria-hidden={!isActive}
             loading="eager"
+            fetchPriority={idx === 0 ? 'high' : 'low'}
             decoding="async"
             initial={false}
             animate={{

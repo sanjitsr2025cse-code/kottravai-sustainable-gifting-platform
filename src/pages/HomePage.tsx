@@ -89,6 +89,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.catHomeLiving}
                 alt="Handcrafted terracotta vessels and woven cane trays"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
               />
             </div>
@@ -117,6 +118,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.catTextiles}
                 alt="Handloom organic cotton table runners and natural-dyed napkins"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
               />
             </div>
@@ -145,6 +147,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.catWellness}
                 alt="Handmade herbal soaps, brass incense holder, and clay oil diffuser"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
               />
             </div>
@@ -173,6 +176,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.catEcoEssentials}
                 alt="Bamboo desk organizer, cotton-rag paper journal, and brass pen"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
               />
             </div>
@@ -201,6 +205,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.catCorporateGifts}
                 alt="Curated corporate gift hampers tied with unbleached cotton ribbon"
+                loading="lazy"
                 className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
               />
             </div>
@@ -260,6 +265,7 @@ export function HomePage() {
                   <SafeImage
                     src={product.img}
                     alt={product.name}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
                   />
                 </button>
@@ -313,6 +319,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.aboutArtisanStory}
                 alt="Indian master craftswoman weaving a natural fiber basket in her sunlit studio"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -402,6 +409,7 @@ export function HomePage() {
                 <SafeImage
                   src={STITCH_IMAGES.hamperBuilderFlatlay}
                   alt="Overhead arrangement of sustainable gift items ready for custom hamper assembly"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -418,6 +426,7 @@ export function HomePage() {
               <SafeImage
                 src={STITCH_IMAGES.corporateGiftingLifestyle}
                 alt="Woven sustainable corporate gift hamper in a sunlit modern office"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -520,6 +529,7 @@ export function HomePage() {
                 <SafeImage
                   src={STITCH_IMAGES.sustainabilityMaterials}
                   alt="Raw sustainable materials including unbleached cotton yarn, clay, and woven natural fibers"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>

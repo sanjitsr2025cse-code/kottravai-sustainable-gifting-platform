@@ -331,7 +331,7 @@ export function CreateHamperPage() {
                     className="bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant"
                   >
                     <div className="aspect-[4/3] bg-surface-container overflow-hidden">
-                      <SafeImage src={piece.img} alt={piece.name} className="w-full h-full object-cover" />
+                      <SafeImage src={piece.img} alt={piece.name} loading="lazy" className="w-full h-full object-cover" />
                     </div>
                     <div className="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-md">
                       <div className="flex flex-col gap-gutter-xs">
