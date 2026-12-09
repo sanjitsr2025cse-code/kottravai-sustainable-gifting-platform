@@ -1,3 +1,4 @@
+import { HeroCraftStage } from '../components/HeroCraftStage';
 import { PhotoTrailSection } from '../components/PhotoTrailSection';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
@@ -20,77 +21,11 @@ export function HomePage() {
 
   return (
     <div id="top">
-      {/* SECTION 2: HERO */}
-      <section className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-xl pb-section-md lg:pt-section-md lg:pb-section-lg">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-          {/* Left Editorial Column (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col items-start gap-gutter-lg">
-            <span className="font-label text-label-sm uppercase text-on-surface-variant border-b border-tertiary pb-gutter-xs">
-              Sustainable B2B Corporate Gifting
-            </span>
-
-            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-              Gifts with meaning. Made to be remembered.
-            </h1>
-
-            <p className="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
-              Thoughtfully curated sustainable gifts for teams, clients and moments that matter.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
-              <button
-                type="button"
-                onClick={() => goToCategory('All')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap"
-              >
-                Explore the Collection
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/recommendations')}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary whitespace-nowrap"
-              >
-                Corporate Gifting
-              </button>
-            </div>
-          </div>
-
-          {/* Right Hybrid Visual Composition (7 cols) */}
-          <div className="lg:col-span-7 grid grid-cols-12 gap-gutter-md items-stretch">
-            <div className="col-span-8 rounded-sm overflow-hidden bg-surface-container">
-              <div className="aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden">
-                <SafeImage
-                  src={STITCH_IMAGES.heroArtisanMain}
-                  alt="Indian artisans weaving natural palm-leaf and cane gift baskets in a sunlit workshop"
-                  className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover hover:scale-105"
-                />
-              </div>
-            </div>
-
-            <div className="col-span-4 flex flex-col gap-gutter-md">
-              <div className="rounded-sm overflow-hidden bg-surface-container">
-                <div className="aspect-[3/4] overflow-hidden">
-                  <SafeImage
-                    src={STITCH_IMAGES.heroTileHamper}
-                    alt="Curated corporate gift hamper with woven box, handloom textile, and ceramic cups"
-                    className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover hover:scale-105"
-                  />
-                </div>
-              </div>
-              <div className="rounded-sm overflow-hidden bg-surface-container">
-                <div className="aspect-square overflow-hidden">
-                  <SafeImage
-                    src={STITCH_IMAGES.heroTileCraft}
-                    alt="Artisan hands shaping raw terracotta clay on a traditional potter wheel"
-                    className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover hover:scale-105"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* SECTION 2: INTERACTIVE CRAFT ORIGIN HERO */}
+      <HeroCraftStage
+        onSelectCategory={goToCategory}
+        onExploreRecommendations={() => navigate('/recommendations')}
+      />
 
       {/* SECTION 3: BRAND BENEFITS */}
       <section className="bg-surface-container-low border-y border-outline-variant py-section-md">
