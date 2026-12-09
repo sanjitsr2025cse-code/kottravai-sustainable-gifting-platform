@@ -68,7 +68,7 @@ export function Header() {
         </a>
 
         {/* Minimal Editorial Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-gutter-xl">
+        <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-gutter-xl">
           {[
             { label: 'Shop', to: '/shop', active: isNavActive(['/shop', '/product']) },
             {
@@ -256,7 +256,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               {mobileMenuOpen ? 'close' : 'menu'}
@@ -270,7 +270,7 @@ export function Header() {
         <div className="border-t border-outline-variant bg-surface-container-low">
           <form
             onSubmit={handleQuickSearch}
-            className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-sm flex items-center gap-gutter-sm"
+            className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-gutter-sm flex flex-col sm:flex-row sm:items-center gap-gutter-sm"
           >
             <span
               className="material-symbols-outlined text-on-surface-variant text-title-md"
@@ -284,11 +284,11 @@ export function Header() {
               onChange={(e) => setQuickQuery(e.target.value)}
               placeholder="Search handcrafted gifts, terracotta, cotton runners, hampers..."
               autoFocus
-              className="flex-1 bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
+              className="w-full min-w-0 flex-1 bg-transparent border-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none"
             />
             <button
               type="submit"
-              className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md whitespace-nowrap"
+              className="self-end sm:self-auto px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md whitespace-nowrap"
             >
               Search Catalogue
             </button>
@@ -300,7 +300,7 @@ export function Header() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="lg:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
+          className="xl:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
         >
           {[
             { label: 'Shop Catalogue', to: '/shop' },
