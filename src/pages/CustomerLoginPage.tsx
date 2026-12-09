@@ -2,12 +2,27 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useStore } from '../context/StoreContext';
 
 export function CustomerLoginPage() {
-  const { navigate, user, authReady, isAdmin, loginWithEmail, signInWithGoogle, authBusy } =
-    useStore();
+  const {
+    navigate,
+    user,
+    authReady,
+    isAdmin,
+    loginWithEmail,
+    signInWithGoogle,
+    authBusy,
+    authError,
+    clearAuthError,
+  } = useStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    clearAuthError();
+    return () => clearAuthError();
+  }, [clearAuthError]);
 
   useEffect(() => {
     if (authReady && user) {
@@ -18,6 +33,7 @@ export function CustomerLoginPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    clearAuthError();
     setSubmitting(true);
     try {
       const result = await loginWithEmail({ email, password });
@@ -31,11 +47,19 @@ export function CustomerLoginPage() {
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
-    const signedIn = await signInWithGoogle();
-    if (signedIn) {
-      navigate('/dashboard');
+    clearAuthError();
+    setGoogleSubmitting(true);
+    try {
+      const signedIn = await signInWithGoogle();
+      if (signedIn) {
+        navigate('/dashboard');
+      }
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
+
+  const visibleError = errorMsg || authError;
 
   return (
     <div id="login-top" className="py-section-md md:py-section-lg">
@@ -87,15 +111,15 @@ export function CustomerLoginPage() {
               />
             </label>
 
-            {errorMsg && (
+            {visibleError && (
               <p className="font-body text-body-sm text-error" role="alert">
-                {errorMsg}
+                {visibleError}
               </p>
             )}
 
             <button
               type="submit"
-              disabled={submitting || authBusy}
+              disabled={submitting || googleSubmitting || authBusy}
               className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-on-primary-container disabled:opacity-60"
             >
               {submitting ? 'Signing In...' : 'Sign In'}
@@ -110,11 +134,11 @@ export function CustomerLoginPage() {
 
           <button
             type="button"
-            disabled={authBusy || submitting}
+            disabled={authBusy || submitting || googleSubmitting}
             onClick={() => void handleGoogleSignIn()}
             className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
           >
-            Sign In with Google
+            {googleSubmitting ? 'Connecting to Google...' : 'Sign In with Google'}
           </button>
 
           <div className="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs font-body text-body-sm">

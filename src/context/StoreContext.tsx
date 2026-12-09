@@ -1,11 +1,13 @@
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User,
@@ -250,6 +252,35 @@ function formatCreatedAt(val: unknown): string {
   return ms ? new Date(ms).toISOString() : new Date().toISOString();
 }
 
+function formatAuthErrorMessage(err: unknown, fallback: string): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code)
+      : '';
+
+  if (code === 'auth/unauthorized-domain') {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Google Sign-In is blocked for "${host}". Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Google sign-in popup was closed before finishing. Please try again.';
+  }
+  if (code === 'auth/cancelled-popup-request') {
+    return 'Previous sign-in popup was cancelled. Please try again.';
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Google Sign-In is not enabled in Firebase Authentication providers.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error while connecting to Google authentication. Check your connection and retry.';
+  }
+
+  return err instanceof Error ? err.message : fallback;
+}
+
 async function resolveAdminStatus(nextUser: User): Promise<boolean> {
   if (!nextUser.emailVerified) return false;
   let hasAdminClaim = false;
@@ -421,6 +452,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    void getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          void syncUserSession(result.user);
+        }
+      })
+      .catch((err) => {
+        setAuthError(formatAuthErrorMessage(err, 'Unable to complete Google sign-in'));
+      });
+
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       void syncUserSession(nextUser);
     });
@@ -696,8 +737,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       await syncUserSession(cred.user);
       return cred.user;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to sign in with Google';
-      setAuthError(msg);
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
+        } catch (redirectErr) {
+          setAuthError(formatAuthErrorMessage(redirectErr, 'Unable to sign in with Google'));
+          return null;
+        }
+      }
+      setAuthError(formatAuthErrorMessage(err, 'Unable to sign in with Google'));
       return null;
     } finally {
       setAuthBusy(false);

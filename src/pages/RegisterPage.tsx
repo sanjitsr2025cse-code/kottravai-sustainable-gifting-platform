@@ -1,19 +1,42 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useStore } from '../context/StoreContext';
 
 export function RegisterPage() {
-  const { navigate, registerCustomer, signInWithGoogle, authBusy } = useStore();
+  const {
+    navigate,
+    user,
+    authReady,
+    isAdmin,
+    registerCustomer,
+    signInWithGoogle,
+    authBusy,
+    authError,
+    clearAuthError,
+  } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    clearAuthError();
+    return () => clearAuthError();
+  }, [clearAuthError]);
+
+  useEffect(() => {
+    if (authReady && user) {
+      navigate(isAdmin ? '/admin' : '/dashboard');
+    }
+  }, [authReady, user, isAdmin, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    clearAuthError();
     setSuccessMsg(null);
 
     if (name.trim().length < 2) {
@@ -45,11 +68,19 @@ export function RegisterPage() {
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
-    const signedIn = await signInWithGoogle();
-    if (signedIn) {
-      navigate('/dashboard');
+    clearAuthError();
+    setGoogleSubmitting(true);
+    try {
+      const signedIn = await signInWithGoogle();
+      if (signedIn) {
+        navigate('/dashboard');
+      }
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
+
+  const visibleError = errorMsg || authError;
 
   return (
     <div id="register-top" className="py-section-md md:py-section-lg">
@@ -119,9 +150,9 @@ export function RegisterPage() {
               />
             </label>
 
-            {errorMsg && (
+            {visibleError && (
               <p className="font-body text-body-sm text-error" role="alert">
-                {errorMsg}
+                {visibleError}
               </p>
             )}
             {successMsg && (
@@ -132,7 +163,7 @@ export function RegisterPage() {
 
             <button
               type="submit"
-              disabled={submitting || authBusy}
+              disabled={submitting || googleSubmitting || authBusy}
               className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-on-primary-container disabled:opacity-60"
             >
               {submitting ? 'Creating Account...' : 'Create Customer Account'}
@@ -147,11 +178,11 @@ export function RegisterPage() {
 
           <button
             type="button"
-            disabled={authBusy || submitting}
+            disabled={authBusy || submitting || googleSubmitting}
             onClick={() => void handleGoogleSignIn()}
             className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
           >
-            Continue with Google
+            {googleSubmitting ? 'Connecting to Google...' : 'Continue with Google'}
           </button>
 
           <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-body text-body-sm">
