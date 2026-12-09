@@ -1,7 +1,6 @@
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { STITCH_IMAGES, type ProductCategory } from '../data/catalogue';
-import { SafeImage } from './SafeImage';
 
 interface CraftChapter {
   id: string;
@@ -62,7 +61,78 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
 ];
 
-const CYCLE_INTERVAL_MS = 3200;
+const CYCLE_INTERVAL_MS = 3000;
+
+interface HeroCrossfadeFrameProps {
+  slides: { id: string; src: string; alt: string }[];
+  activeIdx: number;
+  prevIdx: number;
+  delay?: number;
+  prefersReducedMotion: boolean | null;
+}
+
+function HeroCrossfadeFrame({
+  slides,
+  activeIdx,
+  prevIdx,
+  delay = 0,
+  prefersReducedMotion,
+}: HeroCrossfadeFrameProps) {
+  return (
+    <div className="relative w-full h-full transition-transform duration-image-hover ease-image-hover group-hover:scale-105">
+      {slides.map((slide, idx) => {
+        const isActive = idx === activeIdx;
+        const isPrev = idx === prevIdx && !isActive;
+        const zIndex = isActive ? 2 : isPrev ? 1 : 0;
+        const targetOpacity = isActive || isPrev ? 1 : 0;
+
+        return (
+          <motion.img
+            key={slide.id}
+            src={slide.src}
+            alt={slide.alt}
+            aria-hidden={!isActive}
+            loading="eager"
+            decoding="async"
+            initial={false}
+            animate={{
+              opacity: targetOpacity,
+              scale: prefersReducedMotion ? 1 : isActive ? 1 : 1.025,
+            }}
+            transition={
+              prefersReducedMotion || isPrev
+                ? { duration: 0 }
+                : {
+                    opacity: { duration: 0.45, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: 0.55, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
+                  }
+            }
+            className="absolute inset-0 w-full h-full object-cover will-change-[opacity,transform]"
+            style={{ zIndex }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+const MAIN_SLIDES = CRAFT_CHAPTERS.map((c) => ({
+  id: `${c.id}-main`,
+  src: c.mainImg,
+  alt: c.mainAlt,
+}));
+
+const TOP_SLIDES = CRAFT_CHAPTERS.map((c) => ({
+  id: `${c.id}-top`,
+  src: c.topImg,
+  alt: c.topAlt,
+}));
+
+const BOTTOM_SLIDES = CRAFT_CHAPTERS.map((c) => ({
+  id: `${c.id}-bottom`,
+  src: c.bottomImg,
+  alt: c.bottomAlt,
+}));
 
 interface HeroCraftStageProps {
   onSelectCategory: (category: ProductCategory | 'All') => void;
@@ -74,7 +144,7 @@ export function HeroCraftStage({
   onExploreRecommendations,
 }: HeroCraftStageProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [{ activeIdx, prevIdx }, setSlideState] = useState({ activeIdx: 0, prevIdx: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const pointerX = useMotionValue(0);
@@ -89,18 +159,12 @@ export function HeroCraftStage({
   const sideShiftY = useTransform(smoothY, [-1, 1], [8, -8]);
 
   useEffect(() => {
-    for (const c of CRAFT_CHAPTERS) {
-      for (const src of [c.mainImg, c.topImg, c.bottomImg]) {
-        const img = new Image();
-        img.src = src;
-      }
-    }
-  }, []);
-
-  useEffect(() => {
     if (prefersReducedMotion) return;
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % CRAFT_CHAPTERS.length);
+      setSlideState((prev) => ({
+        prevIdx: prev.activeIdx,
+        activeIdx: (prev.activeIdx + 1) % CRAFT_CHAPTERS.length,
+      }));
     }, CYCLE_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion]);
@@ -181,22 +245,13 @@ export function HeroCraftStage({
             aria-label={chapter.ctaLabel}
           >
             <div className="aspect-[4/3] sm:aspect-auto sm:h-full overflow-hidden relative">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={chapter.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full h-full"
-                >
-                  <SafeImage
-                    src={chapter.mainImg}
-                    alt={chapter.mainAlt}
-                    className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <HeroCrossfadeFrame
+                slides={MAIN_SLIDES}
+                activeIdx={activeIdx}
+                prevIdx={prevIdx}
+                delay={0}
+                prefersReducedMotion={prefersReducedMotion}
+              />
             </div>
           </motion.button>
 
@@ -210,23 +265,14 @@ export function HeroCraftStage({
               className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
               aria-label={`${chapter.topAlt} — view collection`}
             >
-              <div className="aspect-square sm:aspect-[3/4] overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${chapter.id}-top`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.035 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.36, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full h-full"
-                  >
-                    <SafeImage
-                      src={chapter.topImg}
-                      alt={chapter.topAlt}
-                      className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                    />
-                  </motion.div>
-                </AnimatePresence>
+              <div className="aspect-square sm:aspect-[3/4] overflow-hidden relative">
+                <HeroCrossfadeFrame
+                  slides={TOP_SLIDES}
+                  activeIdx={activeIdx}
+                  prevIdx={prevIdx}
+                  delay={0.07}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
               </div>
             </button>
 
@@ -236,23 +282,14 @@ export function HeroCraftStage({
               className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
               aria-label={`${chapter.bottomAlt} — view collection`}
             >
-              <div className="aspect-square overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${chapter.id}-bottom`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.035 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.36, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full h-full"
-                  >
-                    <SafeImage
-                      src={chapter.bottomImg}
-                      alt={chapter.bottomAlt}
-                      className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                    />
-                  </motion.div>
-                </AnimatePresence>
+              <div className="aspect-square overflow-hidden relative">
+                <HeroCrossfadeFrame
+                  slides={BOTTOM_SLIDES}
+                  activeIdx={activeIdx}
+                  prevIdx={prevIdx}
+                  delay={0.14}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
               </div>
             </button>
           </motion.div>
