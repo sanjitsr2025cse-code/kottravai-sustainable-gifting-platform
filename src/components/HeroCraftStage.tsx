@@ -5,8 +5,6 @@ import { SafeImage } from './SafeImage';
 
 interface CraftChapter {
   id: string;
-  label: string;
-  hub: string;
   category: ProductCategory;
   ctaLabel: string;
   mainImg: string;
@@ -20,10 +18,8 @@ interface CraftChapter {
 const CRAFT_CHAPTERS: CraftChapter[] = [
   {
     id: 'cane-fiber',
-    label: 'Woven & Fiber',
-    hub: 'Sankarankovil Weaving Hub',
     category: 'Textiles',
-    ctaLabel: 'Browse Textiles',
+    ctaLabel: 'Browse Woven & Handloom',
     mainImg: STITCH_IMAGES.heroArtisanMain,
     mainAlt: 'Indian artisans weaving natural palm-leaf and cane gift baskets in a sunlit workshop',
     topImg: STITCH_IMAGES.bananaFiberBaskets,
@@ -33,10 +29,8 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'terracotta',
-    label: 'Surandai Clay',
-    hub: 'Surandai Pottery Cluster',
     category: 'Home & Living',
-    ctaLabel: 'Browse Home & Living',
+    ctaLabel: 'Browse Terracotta Ware',
     mainImg: STITCH_IMAGES.heroTileCraft,
     mainAlt: 'Artisan hands shaping raw terracotta clay on a traditional potter wheel',
     topImg: STITCH_IMAGES.catHomeLiving,
@@ -46,10 +40,8 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'coconut-shell',
-    label: 'Coconut Craft',
-    hub: 'Mathalamparai Coconut Hub',
     category: 'Eco Essentials',
-    ctaLabel: 'Browse Eco Essentials',
+    ctaLabel: 'Browse Coconut Craft',
     mainImg: STITCH_IMAGES.coconutShellCups,
     mainAlt: 'Hand-polished Mathalamparai coconut shell tea cups, bowls, and wooden spoons',
     topImg: STITCH_IMAGES.coconutShellDesk,
@@ -59,10 +51,8 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'hampers',
-    label: 'Hampers',
-    hub: 'Kottravai Gifting Studio',
     category: 'Corporate Gifts',
-    ctaLabel: 'Browse Hampers',
+    ctaLabel: 'Browse Corporate Hampers',
     mainImg: STITCH_IMAGES.heroTileHamper,
     mainAlt: 'Curated corporate gift hamper with woven cane box, stoneware mugs, and cotton towel',
     topImg: STITCH_IMAGES.catCorporateGifts,
@@ -72,7 +62,7 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
 ];
 
-const CYCLE_INTERVAL_MS = 5500;
+const CYCLE_INTERVAL_MS = 3200;
 
 interface HeroCraftStageProps {
   onSelectCategory: (category: ProductCategory | 'All') => void;
@@ -85,7 +75,6 @@ export function HeroCraftStage({
 }: HeroCraftStageProps) {
   const prefersReducedMotion = useReducedMotion();
   const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const pointerX = useMotionValue(0);
@@ -109,12 +98,12 @@ export function HeroCraftStage({
   }, []);
 
   useEffect(() => {
-    if (paused || prefersReducedMotion) return;
+    if (prefersReducedMotion) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % CRAFT_CHAPTERS.length);
     }, CYCLE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [paused, prefersReducedMotion]);
+  }, [prefersReducedMotion]);
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
@@ -127,7 +116,6 @@ export function HeroCraftStage({
   };
 
   const handlePointerLeave = () => {
-    setPaused(false);
     pointerX.set(0);
     pointerY.set(0);
   };
@@ -175,153 +163,99 @@ export function HeroCraftStage({
           </div>
         </motion.div>
 
-        {/* Right Interactive Origin Showcase (7 cols) */}
+        {/* Right Dynamic Asymmetric Gallery (7 cols) */}
         <motion.div
           ref={stageRef}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          onPointerEnter={() => setPaused(true)}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="lg:col-span-7 flex flex-col gap-gutter-md"
+          className="lg:col-span-7 grid grid-cols-12 gap-gutter-md items-stretch"
         >
-          {/* Three-Frame Asymmetric Gallery with Pointer Depth */}
-          <div className="grid grid-cols-12 gap-gutter-md items-stretch">
-            <motion.button
+          <motion.button
+            type="button"
+            onClick={() => onSelectCategory(chapter.category)}
+            style={prefersReducedMotion ? undefined : { x: mainShiftX, y: mainShiftY }}
+            className="col-span-12 sm:col-span-8 group relative rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
+            aria-label={chapter.ctaLabel}
+          >
+            <div className="aspect-[4/3] sm:aspect-auto sm:h-full overflow-hidden relative">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={chapter.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full h-full"
+                >
+                  <SafeImage
+                    src={chapter.mainImg}
+                    alt={chapter.mainAlt}
+                    className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </motion.button>
+
+          <motion.div
+            style={prefersReducedMotion ? undefined : { x: sideShiftX, y: sideShiftY }}
+            className="col-span-12 sm:col-span-4 grid grid-cols-2 sm:flex sm:flex-col gap-gutter-md"
+          >
+            <button
               type="button"
               onClick={() => onSelectCategory(chapter.category)}
-              style={prefersReducedMotion ? undefined : { x: mainShiftX, y: mainShiftY }}
-              className="col-span-12 sm:col-span-8 group relative rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
-              aria-label={`${chapter.label} — ${chapter.ctaLabel}`}
+              className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
+              aria-label={`${chapter.topAlt} — view collection`}
             >
-              <div className="aspect-[4/3] sm:aspect-auto sm:h-full overflow-hidden relative">
+              <div className="aspect-square sm:aspect-[3/4] overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={chapter.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+                    key={`${chapter.id}-top`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.035 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
-                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.36, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full h-full"
                   >
                     <SafeImage
-                      src={chapter.mainImg}
-                      alt={chapter.mainAlt}
+                      src={chapter.topImg}
+                      alt={chapter.topAlt}
                       className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
                     />
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </motion.button>
-
-            <motion.div
-              style={prefersReducedMotion ? undefined : { x: sideShiftX, y: sideShiftY }}
-              className="col-span-12 sm:col-span-4 grid grid-cols-2 sm:flex sm:flex-col gap-gutter-md"
-            >
-              <button
-                type="button"
-                onClick={() => onSelectCategory(chapter.category)}
-                className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
-                aria-label={`${chapter.topAlt} — view collection`}
-              >
-                <div className="aspect-square sm:aspect-[3/4] overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${chapter.id}-top`}
-                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                      transition={{ duration: 0.32, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-full h-full"
-                    >
-                      <SafeImage
-                        src={chapter.topImg}
-                        alt={chapter.topAlt}
-                        className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectCategory(chapter.category)}
-                className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
-                aria-label={`${chapter.bottomAlt} — view collection`}
-              >
-                <div className="aspect-square overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${chapter.id}-bottom`}
-                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                      transition={{ duration: 0.32, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-full h-full"
-                    >
-                      <SafeImage
-                        src={chapter.bottomImg}
-                        alt={chapter.bottomAlt}
-                        className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </button>
-            </motion.div>
-          </div>
-
-          {/* Interactive Craft Cluster Switcher */}
-          <div className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div
-              className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-gutter-xs w-full sm:w-auto"
-              role="tablist"
-              aria-label="Explore Kottravai Artisan Craft Hubs"
-            >
-              {CRAFT_CHAPTERS.map((item, idx) => {
-                const active = idx === activeIdx;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveIdx(idx)}
-                    onFocus={() => setPaused(true)}
-                    onBlur={() => setPaused(false)}
-                    className={`relative px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors whitespace-nowrap text-center ${
-                      active
-                        ? 'text-on-secondary'
-                        : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="hero-craft-active-tab"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 bg-secondary rounded-sm -z-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            </button>
 
             <button
               type="button"
               onClick={() => onSelectCategory(chapter.category)}
-              className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs font-label text-label-md text-primary hover:underline whitespace-nowrap shrink-0 ml-auto"
+              className="group rounded-sm overflow-hidden bg-surface-container border border-outline-variant text-left block"
+              aria-label={`${chapter.bottomAlt} — view collection`}
             >
-              <span>{chapter.ctaLabel}</span>
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                arrow_forward
-              </span>
+              <div className="aspect-square overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${chapter.id}-bottom`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.035 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.36, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full"
+                  >
+                    <SafeImage
+                      src={chapter.bottomImg}
+                      alt={chapter.bottomAlt}
+                      className="w-full h-full object-cover transition-transform duration-image-hover ease-image-hover group-hover:scale-105"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </button>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>
