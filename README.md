@@ -61,6 +61,11 @@ The platform is designed for businesses, HR teams, procurement departments, even
 - Protected customer and administrator dashboards.
 - Role-based access restrictions.
 
+ ### 8. Responsive Mobile & Desktop Experience
+- Adaptive navigation header and layout optimized for mobile, tablet, and desktop viewports.
+- Seamless product discovery, hamper building, and dashboard access across all screen sizes.
+- Consistent spacing, typography, and touch-friendly controls on mobile devices.
+
 ---
 
 ## 🛠️ Technology Stack
