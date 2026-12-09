@@ -61,7 +61,7 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
 ];
 
-const CYCLE_INTERVAL_MS = 3000;
+const CYCLE_INTERVAL_MS = 5000;
 
 interface HeroCrossfadeFrameProps {
   slides: { id: string; src: string; alt: string }[];
@@ -103,8 +103,8 @@ function HeroCrossfadeFrame({
               prefersReducedMotion || isPrev
                 ? { duration: 0 }
                 : {
-                    opacity: { duration: 0.45, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
-                    scale: { duration: 0.55, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.75, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: 0.9, delay: isActive ? delay : 0, ease: [0.22, 1, 0.36, 1] },
                   }
             }
             className="absolute inset-0 w-full h-full object-cover will-change-[opacity,transform]"
@@ -270,7 +270,7 @@ export function HeroCraftStage({
                   slides={TOP_SLIDES}
                   activeIdx={activeIdx}
                   prevIdx={prevIdx}
-                  delay={0.07}
+                  delay={0.1}
                   prefersReducedMotion={prefersReducedMotion}
                 />
               </div>
@@ -287,7 +287,7 @@ export function HeroCraftStage({
                   slides={BOTTOM_SLIDES}
                   activeIdx={activeIdx}
                   prevIdx={prevIdx}
-                  delay={0.14}
+                  delay={0.2}
                   prefersReducedMotion={prefersReducedMotion}
                 />
               </div>
