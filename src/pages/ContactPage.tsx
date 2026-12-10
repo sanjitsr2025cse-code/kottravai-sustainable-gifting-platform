@@ -2,7 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useStore } from '../context/StoreContext';
 
 export function ContactPage() {
-  const { navigate, user, submitContact } = useStore();
+  const {
+    navigate,
+    user,
+    submitContact,
+    openAuthModal,
+    sendVerificationEmail,
+    refreshCurrentUser,
+  } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -10,6 +17,7 @@ export function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [verifyFeedback, setVerifyFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -18,26 +26,11 @@ export function ContactPage() {
     }
   }, [user]);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setConfirmed(false);
-    setErrorMsg(null);
-
-    if (!user) {
-      setErrorMsg('Please sign in to your account before sending a corporate enquiry.');
-      return;
-    }
-    if (!user.emailVerified) {
-      setErrorMsg('Please verify your email address on your Customer Dashboard first.');
-      return;
-    }
-
+  const executeContactSubmit = async () => {
     setSubmitting(true);
     try {
       await submitContact({ name, email, subject, message });
       setConfirmed(true);
-      setName('');
-      setEmail('');
       setSubject('');
       setMessage('');
     } catch (err) {
@@ -45,6 +38,35 @@ export function ContactPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setConfirmed(false);
+    setErrorMsg(null);
+    setVerifyFeedback(null);
+
+    if (!user) {
+      openAuthModal({
+        tab: 'login',
+        reason: 'Sign in to submit your corporate enquiry.',
+        redirectTo: '/contact',
+        onAuthenticated: async (signedInUser) => {
+          if (signedInUser.emailVerified) {
+            await executeContactSubmit();
+          } else {
+            setErrorMsg('Please verify your email address before sending an enquiry.');
+          }
+        },
+      });
+      return;
+    }
+    if (!user.emailVerified) {
+      setErrorMsg('Please verify your email address before sending an enquiry.');
+      return;
+    }
+
+    await executeContactSubmit();
   };
 
   return (
@@ -185,14 +207,26 @@ export function ContactPage() {
                 <div className="flex gap-gutter-sm">
                   <button
                     type="button"
-                    onClick={() => navigate('/login')}
+                    onClick={() =>
+                      openAuthModal({
+                        tab: 'login',
+                        reason: 'Sign in to submit a verified enquiry to our team.',
+                        redirectTo: '/contact',
+                      })
+                    }
                     className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
                   >
                     Sign In
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate('/register')}
+                    onClick={() =>
+                      openAuthModal({
+                        tab: 'signup',
+                        reason: 'Create an account to submit a verified enquiry.',
+                        redirectTo: '/contact',
+                      })
+                    }
                     className="px-gutter-md py-gutter-xs border border-secondary text-secondary rounded-sm font-label text-label-md"
                   >
                     Register
@@ -201,11 +235,52 @@ export function ContactPage() {
               </div>
             )}
 
+            {user && !user.emailVerified && (
+              <div className="bg-primary-container text-on-primary-container border border-primary rounded-sm p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+                <p className="font-body text-body-sm">
+                  Verify {user.email} to unlock submitting corporate enquiries.
+                </p>
+                <div className="flex flex-wrap gap-gutter-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      void sendVerificationEmail()
+                        .then(() =>
+                          setVerifyFeedback(`Verification email sent to ${user.email}.`),
+                        )
+                        .catch((err) =>
+                          setErrorMsg(
+                            err instanceof Error ? err.message : 'Unable to resend email.',
+                          ),
+                        );
+                    }}
+                    className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
+                  >
+                    Resend Email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void refreshCurrentUser()}
+                    className="px-gutter-md py-gutter-xs border border-on-primary-container rounded-sm font-label text-label-md"
+                  >
+                    Refresh Status
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {verifyFeedback && (
+              <p className="font-body text-body-sm text-primary" role="status">
+                {verifyFeedback}
+              </p>
+            )}
+
             <div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center justify-center px-gutter-xl py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container disabled:opacity-60 whitespace-nowrap"
               >
                 {submitting ? 'Sending...' : 'Send Message'}
               </button>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
-import { CATALOGUE, HAMPER_PIECES } from '../data/catalogue';
+import { HAMPER_PIECES } from '../data/catalogue';
 
 interface ProductDetailsPageProps {
   productId?: string;
@@ -14,10 +14,16 @@ const CUSTOM_OPTIONS = [
 ];
 
 export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
-  const { navigate, addToCart, setQuotePrefill, setShopCategoryFilter, setHamperInitialItems } =
-    useStore();
+  const {
+    navigate,
+    liveCatalogue,
+    addToCart,
+    setQuotePrefill,
+    setShopCategoryFilter,
+    setHamperInitialItems,
+  } = useStore();
 
-  const product = CATALOGUE.find((p) => p.id === productId) ?? CATALOGUE[0];
+  const product = liveCatalogue.find((p) => p.id === productId) ?? liveCatalogue[0];
   const [selectedThumbIdx, setSelectedThumbIdx] = useState(0);
   const [qty, setQty] = useState(product.moq);
   const [selectedCustom, setSelectedCustom] = useState<string[]>([
@@ -37,8 +43,12 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
   const cleanQty = Math.max(product.moq, qty || product.moq);
   const estimatedSubtotal = cleanQty * product.price;
 
-  const sameCat = CATALOGUE.filter((p) => p.id !== product.id && p.category === product.category);
-  const relatedProducts = (sameCat.length >= 4 ? sameCat : CATALOGUE.filter((p) => p.id !== product.id)).slice(0, 4);
+  const sameCat = liveCatalogue.filter(
+    (p) => p.id !== product.id && p.category === product.category,
+  );
+  const relatedProducts = (
+    sameCat.length >= 4 ? sameCat : liveCatalogue.filter((p) => p.id !== product.id)
+  ).slice(0, 4);
 
   const toggleCustomOption = (opt: string) => {
     setSelectedCustom((prev) =>
@@ -81,20 +91,35 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
   };
 
   const handleAddToHamper = () => {
+    const words = product.name
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
     const matchedPiece =
       HAMPER_PIECES.find((hp) =>
-        hp.name.toLowerCase().includes(product.name.split(' ')[0].toLowerCase()),
-      ) ?? HAMPER_PIECES[0];
+        words.some((w) => hp.name.toLowerCase().includes(w)),
+      ) ??
+      HAMPER_PIECES.find((hp) => hp.category === product.category) ??
+      HAMPER_PIECES[0];
 
     setHamperInitialItems([
       { id: matchedPiece.id, name: matchedPiece.name, price: matchedPiece.price, qty: 1 },
-      { id: 'wellness', name: 'Herbal Soap & Diffuser', price: 540, qty: 1 },
     ]);
     navigate('/create-hamper');
   };
 
+  const handleRequestSampleKit = () => {
+    setQuotePrefill({
+      productId: product.id,
+      productPrice: product.price,
+      qty: product.moq,
+      customLabel: 'Sample Kit Evaluation',
+    });
+    navigate('/quote');
+  };
+
   return (
-    <div id="product-top">
+    <div id="product-top" className="pb-20 lg:pb-0">
       {/* BREADCRUMB */}
       <nav aria-label="Breadcrumb" className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-lg pb-gutter-md">
         <ol className="flex flex-wrap items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
@@ -167,9 +192,16 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   {product.category}
                 </span>
-                <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                  {product.sku}
-                </span>
+                <div className="flex items-center gap-gutter-sm">
+                  {!product.inStock && (
+                    <span className="font-label text-label-sm uppercase px-2 py-0.5 rounded-sm bg-error-container text-on-error-container">
+                      Out of Stock
+                    </span>
+                  )}
+                  <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                    {product.sku}
+                  </span>
+                </div>
               </div>
 
               <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
@@ -181,7 +213,10 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                   ₹{product.price.toLocaleString('en-IN')}
                 </span>
                 <span className="font-body text-body-sm text-on-surface-variant">
-                  per set · MOQ {product.moq} sets
+                  per set · MOQ {product.moq} sets ·{' '}
+                  <span className={product.inStock ? 'text-success' : 'text-error'}>
+                    {product.inStock ? 'Ready for Batching' : 'Currently Out of Stock'}
+                  </span>
                 </span>
               </div>
             </div>
@@ -258,30 +293,47 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
             </div>
 
             {/* Primary & Secondary B2B Actions */}
-            <div id="bulk-enquiry-actions" className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm pt-gutter-sm">
-              <button
-                type="button"
-                onClick={handleRequestBulkQuote}
-                className="flex-1 inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container whitespace-nowrap"
-              >
-                Request Bulk Quote
-              </button>
+            <div id="bulk-enquiry-actions" className="flex flex-col gap-gutter-sm pt-gutter-sm">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm">
+                <button
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={handleRequestBulkQuote}
+                  className="flex-1 inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {product.inStock ? 'Request Bulk Quote' : 'Currently Unavailable'}
+                </button>
 
-              <button
-                type="button"
-                onClick={handleAddToBag}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-surface-container-low text-on-surface border border-outline-variant rounded-sm font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container whitespace-nowrap"
-              >
-                Add to Bag
-              </button>
+                <button
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={handleAddToBag}
+                  className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-surface-container-low text-on-surface border border-outline-variant rounded-sm font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  Add to Bag
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={handleAddToHamper}
-                className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap"
-              >
-                Add to Hamper
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+                <button
+                  type="button"
+                  onClick={handleAddToHamper}
+                  className="font-label text-label-md text-secondary hover:text-primary underline underline-offset-4 whitespace-nowrap"
+                >
+                  Add to Custom Hamper
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRequestSampleKit}
+                  className="font-label text-label-md text-on-surface-variant hover:text-primary underline underline-offset-4 whitespace-nowrap"
+                >
+                  Request Sample Kit
+                </button>
+              </div>
+
+              <p className="font-body text-body-sm text-on-surface-variant">
+                GST tax invoice included · Pan-India single or multi-address corporate dispatch.
+              </p>
             </div>
 
             {feedback && (
@@ -422,6 +474,24 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
           </div>
         </div>
       </section>
+
+      {/* COMPACT MOBILE STICKY BULK ACTION BAR */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface-container-low border-t border-outline-variant px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md shadow-[0_-4px_16px_rgba(47,20,5,0.08)]">
+        <div className="min-w-0">
+          <div className="font-title text-title-md tabular-nums text-on-surface">
+            ₹{product.price.toLocaleString('en-IN')}
+            <span className="font-body text-body-sm text-on-surface-variant"> · MOQ {product.moq}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={!product.inStock}
+          onClick={handleRequestBulkQuote}
+          className="px-gutter-lg py-2.5 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-on-primary-container disabled:opacity-50 whitespace-nowrap shrink-0"
+        >
+          {product.inStock ? 'Request Bulk Quote' : 'Out of Stock'}
+        </button>
+      </div>
     </div>
   );
 }

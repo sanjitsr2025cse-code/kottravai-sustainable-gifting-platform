@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import {
@@ -49,6 +50,9 @@ export function CreateHamperPage() {
     submitCustomHamper,
     hamperInitialItems,
     setHamperInitialItems,
+    openAuthModal,
+    refreshCurrentUser,
+    sendVerificationEmail,
   } = useStore();
 
   const [occasion, setOccasion] = useState<string>('Employee Welcome');
@@ -62,6 +66,7 @@ export function CreateHamperPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmedHamper, setConfirmedHamper] = useState<CustomHamperRecord | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [verifyFeedback, setVerifyFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (hamperInitialItems && hamperInitialItems.length > 0) {
@@ -78,9 +83,16 @@ export function CreateHamperPage() {
 
   const totalItemCount = items.reduce((sum, item) => sum + item.qty, 0);
   const itemsSubtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const perHamper = selectedBox.price + itemsSubtotal;
+  const basePerHamper = selectedBox.price + itemsSubtotal;
   const cleanBatchQty = Math.max(20, batchQty || 20);
-  const batchTotal = perHamper * cleanBatchQty;
+  let discountRate = 0;
+  if (cleanBatchQty >= 300) discountRate = 0.15;
+  else if (cleanBatchQty >= 150) discountRate = 0.1;
+  else if (cleanBatchQty >= 50) discountRate = 0.05;
+  const grossBatchSubtotal = basePerHamper * cleanBatchQty;
+  const discountAmount = Math.round(grossBatchSubtotal * discountRate);
+  const batchTotal = grossBatchSubtotal - discountAmount;
+  const netPerHamper = Math.round(batchTotal / cleanBatchQty);
 
   const addPiece = (piece: (typeof HAMPER_PIECES)[number]) => {
     setConfirmedHamper(null);
@@ -107,22 +119,7 @@ export function CreateHamperPage() {
     setBranding((prev) => (prev.includes(id) ? prev.filter((b) => b !== id) : [...prev, id]));
   };
 
-  const handleRequestQuote = async () => {
-    if (items.length === 0) {
-      setErrorMsg('Please select at least one handcrafted piece for your custom hamper.');
-      return;
-    }
-
-    if (!user) {
-      setErrorMsg('Please sign in to your customer account before saving a hamper quotation.');
-      return;
-    }
-
-    if (!user.emailVerified) {
-      setErrorMsg('Please verify your email address in your Customer Dashboard before saving a hamper.');
-      return;
-    }
-
+  const executeSubmitHamper = async (activeUser: User) => {
     setSubmitting(true);
     setErrorMsg(null);
     try {
@@ -130,7 +127,7 @@ export function CreateHamperPage() {
         occasion,
         boxId,
         batchQty: cleanBatchQty,
-        companyCity: companyCity.trim() || user.displayName || 'Corporate Client',
+        companyCity: companyCity.trim() || activeUser.displayName || 'Corporate Client',
         brandingOptions: branding,
         giftMessage,
         items: items.map((item) => ({ id: item.id, qty: item.qty })),
@@ -143,8 +140,41 @@ export function CreateHamperPage() {
     }
   };
 
+  const handleRequestQuote = async () => {
+    if (items.length === 0) {
+      setErrorMsg('Please select at least one handcrafted piece for your custom hamper.');
+      return;
+    }
+
+    if (!user) {
+      setErrorMsg(null);
+      openAuthModal({
+        tab: 'signup',
+        reason: 'Sign in or create an account to save your custom hamper quotation.',
+        redirectTo: '/create-hamper',
+        onAuthenticated: async (signedInUser) => {
+          if (signedInUser.emailVerified) {
+            await executeSubmitHamper(signedInUser);
+          } else {
+            setErrorMsg(
+              'Please verify your email address to complete saving your custom hamper quotation.',
+            );
+          }
+        },
+      });
+      return;
+    }
+
+    if (!user.emailVerified) {
+      setErrorMsg('Please verify your email address before saving your custom hamper.');
+      return;
+    }
+
+    await executeSubmitHamper(user);
+  };
+
   return (
-    <div id="builder-top">
+    <div id="builder-top" className="pb-20 lg:pb-0">
       {/* EDITORIAL INTRO & PROGRESS BAR */}
       <section className="bg-surface-container-low border-b border-outline-variant py-gutter-xl lg:py-section-md">
         <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
@@ -310,6 +340,8 @@ export function CreateHamperPage() {
                       <button
                         key={cat}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setCatFilter(cat)}
                         className={
                           active
@@ -325,37 +357,74 @@ export function CreateHamperPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-                {visiblePieces.map((piece) => (
-                  <article
-                    key={piece.id}
-                    className="bg-surface rounded-sm overflow-hidden flex flex-col h-full border border-outline-variant"
-                  >
-                    <div className="aspect-[4/3] bg-surface-container overflow-hidden">
-                      <SafeImage src={piece.img} alt={piece.name} loading="lazy" className="w-full h-full object-cover" />
-                    </div>
-                    <div className="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-md">
-                      <div className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                          {piece.category}
-                        </span>
-                        <h3 className="font-title text-title-md text-on-surface">{piece.name}</h3>
-                        <p className="font-body text-body-sm text-on-surface-variant">{piece.desc}</p>
+                {visiblePieces.map((piece) => {
+                  const selectedItem = items.find((i) => i.id === piece.id);
+                  const currentQty = selectedItem?.qty ?? 0;
+                  return (
+                    <article
+                      key={piece.id}
+                      className={`bg-surface rounded-sm overflow-hidden flex flex-col h-full border ${
+                        currentQty > 0 ? 'border-primary' : 'border-outline-variant'
+                      }`}
+                    >
+                      <div className="aspect-[4/3] bg-surface-container overflow-hidden">
+                        <SafeImage src={piece.img} alt={piece.name} loading="lazy" className="w-full h-full object-cover" />
                       </div>
-                      <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
-                        <span className="font-label text-label-md tabular-nums text-on-surface">
-                          ₹{piece.price.toLocaleString('en-IN')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => addPiece(piece)}
-                          className="px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change"
-                        >
-                          Add
-                        </button>
+                      <div className="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-md">
+                        <div className="flex flex-col gap-gutter-xs">
+                          <div className="flex items-center justify-between gap-gutter-xs">
+                            <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                              {piece.category}
+                            </span>
+                            {currentQty > 0 && (
+                              <span className="font-label text-label-sm text-primary tabular-nums">
+                                In Hamper · ×{currentQty}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="font-title text-title-md text-on-surface">{piece.name}</h3>
+                          <p className="font-body text-body-sm text-on-surface-variant">{piece.desc}</p>
+                        </div>
+                        <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+                          <span className="font-label text-label-md tabular-nums text-on-surface">
+                            ₹{piece.price.toLocaleString('en-IN')}
+                          </span>
+                          {currentQty > 0 ? (
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => adjustPieceQty(piece.id, -1)}
+                                aria-label={`Decrease quantity for ${piece.name}`}
+                                className="w-9 h-9 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
+                              >
+                                −
+                              </button>
+                              <span className="w-7 text-center font-label text-label-md tabular-nums text-on-surface">
+                                {currentQty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => adjustPieceQty(piece.id, 1)}
+                                aria-label={`Increase quantity for ${piece.name}`}
+                                className="w-9 h-9 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => addPiece(piece)}
+                              className="px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change"
+                            >
+                              Add
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </div>
 
@@ -384,7 +453,7 @@ export function CreateHamperPage() {
                     className="w-full px-gutter-md py-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm font-body text-body-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
                   />
                   <span className="font-body text-body-sm text-on-surface-variant">
-                    Volume pricing applies for orders above 100 units.
+                    Volume discounts apply automatically (50+: 5%, 150+: 10%, 300+: 15%).
                   </span>
                 </label>
 
@@ -502,7 +571,7 @@ export function CreateHamperPage() {
                             type="button"
                             onClick={() => adjustPieceQty(item.id, -1)}
                             aria-label={`Decrease quantity for ${item.name}`}
-                            className="w-7 h-7 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
+                            className="w-9 h-9 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
                           >
                             −
                           </button>
@@ -510,7 +579,7 @@ export function CreateHamperPage() {
                             type="button"
                             onClick={() => adjustPieceQty(item.id, 1)}
                             aria-label={`Increase quantity for ${item.name}`}
-                            className="w-7 h-7 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
+                            className="w-9 h-9 rounded-sm border border-outline-variant text-on-surface hover:bg-surface-container flex items-center justify-center font-label text-label-md"
                           >
                             +
                           </button>
@@ -524,10 +593,10 @@ export function CreateHamperPage() {
               <div className="bg-surface-container p-gutter-md rounded-sm flex flex-col gap-gutter-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-body text-body-sm text-on-surface-variant">
-                    Per-Hamper Estimate
+                    Per-Hamper Net Estimate
                   </span>
                   <span className="font-title text-title-md tabular-nums text-on-surface">
-                    ₹{perHamper.toLocaleString('en-IN')}
+                    ₹{netPerHamper.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -538,6 +607,16 @@ export function CreateHamperPage() {
                     {cleanBatchQty} units
                   </span>
                 </div>
+                {discountRate > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      Volume Tier Discount ({Math.round(discountRate * 100)}%)
+                    </span>
+                    <span className="font-label text-label-md tabular-nums text-primary">
+                      -₹{discountAmount.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                )}
                 <div className="pt-gutter-sm mt-gutter-xs border-t border-outline-variant flex items-baseline justify-between">
                   <span className="font-label text-label-lg text-on-surface">Estimated Total</span>
                   <span className="font-headline text-headline-md tabular-nums text-primary">
@@ -550,19 +629,59 @@ export function CreateHamperPage() {
                 {!user ? (
                   <button
                     type="button"
-                    onClick={() => navigate('/login')}
+                    onClick={() =>
+                      openAuthModal({
+                        tab: 'login',
+                        reason: 'Sign in to save your custom hamper quotation.',
+                        redirectTo: '/create-hamper',
+                      })
+                    }
                     className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-secondary text-on-secondary rounded-sm font-label text-label-md hover:bg-on-surface"
                   >
                     Sign In to Save Hamper Quote
                   </button>
                 ) : !user.emailVerified ? (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard')}
-                    className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary-container text-on-primary-container border border-primary rounded-sm font-label text-label-md"
-                  >
-                    Verify Email on Dashboard
-                  </button>
+                  <div className="flex flex-col gap-gutter-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerifyFeedback(null);
+                        void sendVerificationEmail()
+                          .then(() =>
+                            setVerifyFeedback(`Verification email sent to ${user.email}.`),
+                          )
+                          .catch((err) =>
+                            setErrorMsg(
+                              err instanceof Error ? err.message : 'Unable to resend email.',
+                            ),
+                          );
+                      }}
+                      className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary-container text-on-primary-container border border-primary rounded-sm font-label text-label-md"
+                    >
+                      Resend Verification Email
+                    </button>
+                    <div className="grid grid-cols-2 gap-gutter-xs">
+                      <button
+                        type="button"
+                        onClick={() => void refreshCurrentUser()}
+                        className="w-full inline-flex items-center justify-center px-gutter-sm py-gutter-xs border border-outline-variant rounded-sm font-label text-label-sm text-secondary hover:bg-surface-container"
+                      >
+                        Refresh Status
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/dashboard')}
+                        className="w-full inline-flex items-center justify-center px-gutter-sm py-gutter-xs border border-outline-variant rounded-sm font-label text-label-sm text-on-surface hover:bg-surface-container"
+                      >
+                        Customer Dashboard
+                      </button>
+                    </div>
+                    {verifyFeedback && (
+                      <p className="font-body text-body-sm text-primary" role="status">
+                        {verifyFeedback}
+                      </p>
+                    )}
+                  </div>
                 ) : null}
 
                 <button
@@ -606,6 +725,26 @@ export function CreateHamperPage() {
           </aside>
         </div>
       </section>
+      {/* COMPACT MOBILE STICKY SUMMARY BAR */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-surface-container-low border-t border-outline-variant px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md shadow-[0_-4px_16px_rgba(47,20,5,0.08)]">
+        <div className="min-w-0">
+          <div className="font-title text-title-md tabular-nums text-on-surface">
+            ₹{batchTotal.toLocaleString('en-IN')}
+          </div>
+          <div className="font-body text-body-sm text-on-surface-variant tabular-nums">
+            {totalItemCount} pcs · ₹{netPerHamper.toLocaleString('en-IN')}/hamper
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            document.getElementById('hamper-summary')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="px-gutter-lg py-2.5 bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-on-primary-container whitespace-nowrap shrink-0"
+        >
+          Review &amp; Quote
+        </button>
+      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ const ORDER_STATUSES: OrderStatus[] = [
   'Dispatched',
 ];
 
-type AdminTab = 'orders' | 'quotes' | 'catalogue' | 'enquiries';
+type AdminTab = 'orders' | 'quotes' | 'catalogue' | 'hampers' | 'enquiries';
 
 const EMPTY_PRODUCT_FORM: CatalogueProductRecord = {
   id: '',
@@ -38,10 +38,13 @@ export function AdminOrdersPage() {
     user,
     authReady,
     isAdmin,
+    isEvaluator,
+    canAccessAdminDashboard,
     orders,
     ordersLoading,
     quotes,
     quotesLoading,
+    hampers,
     contacts,
     catalogueProducts,
     updateOrder,
@@ -52,7 +55,31 @@ export function AdminOrdersPage() {
     signOutUser,
   } = useStore();
 
-  const [tab, setTab] = useState<AdminTab>('orders');
+  const [tab, setTab] = useState<AdminTab>(() => {
+    const param = new URLSearchParams(window.location.search).get('tab');
+    if (
+      param === 'quotes' ||
+      param === 'catalogue' ||
+      param === 'hampers' ||
+      param === 'enquiries'
+    ) {
+      return param;
+    }
+    return 'orders';
+  });
+
+  const handleSelectAdminTab = (next: AdminTab) => {
+    setTab(next);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    const url = new URL(window.location.href);
+    if (next === 'orders') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', next);
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+  };
   const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>('All');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -67,6 +94,7 @@ export function AdminOrdersPage() {
   const totalCount = orders.length;
   const pendingQuoteCount = quotes.filter((q) => q.status !== 'Approved').length;
   const batchingCount = orders.filter((o) => o.status === 'Artisan Batching').length;
+  const hamperCount = hampers.length;
   const enquiryCount = contacts.length;
 
   const handleStatusChange = async (id: string, nextStatus: OrderStatus) => {
@@ -190,9 +218,22 @@ export function AdminOrdersPage() {
       <section className="bg-surface-container-low border-b border-outline-variant py-section-md">
         <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
           <div>
-            <span className="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">
-              Authorized Operations · Kottravai Admin Console
-            </span>
+            <div className="flex flex-wrap items-center gap-gutter-sm mb-gutter-xs">
+              <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                Authorized Operations · Kottravai Admin Console
+              </span>
+              {canAccessAdminDashboard && (
+                <span
+                  className={`font-label text-label-sm uppercase px-gutter-sm py-0.5 rounded-sm ${
+                    isEvaluator && !isAdmin
+                      ? 'bg-primary-container text-on-primary-container border border-primary'
+                      : 'bg-secondary text-on-secondary'
+                  }`}
+                >
+                  {isEvaluator && !isAdmin ? 'Evaluator Demo Account' : 'Primary Administrator'}
+                </span>
+              )}
+            </div>
             <h1 className="font-display text-display-md-mobile md:text-display-md text-on-surface">
               Admin Dashboard
             </h1>
@@ -248,7 +289,7 @@ export function AdminOrdersPage() {
             </button>
           </div>
         </section>
-      ) : !isAdmin ? (
+      ) : !canAccessAdminDashboard ? (
         <section className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin py-section-lg">
           <div className="max-w-lg bg-surface-container-low border border-outline-variant rounded-sm p-gutter-xl flex flex-col items-start gap-gutter-md">
             <span className="font-label text-label-sm uppercase text-error">
@@ -258,8 +299,9 @@ export function AdminOrdersPage() {
               Authorized Administrator Access Only
             </h2>
             <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-              Signed in as {user.email}. Only verified Kottravai administrators can view all
-              customer quotations, approve totals, manage order fulfillment, or edit catalogue data.
+              Signed in as {user.email}. Only verified Kottravai administrators or authorized
+              evaluators can view all customer quotations, approve totals, manage order fulfillment,
+              or edit catalogue data.
             </p>
             <div className="flex flex-wrap gap-gutter-sm">
               <button
@@ -281,9 +323,30 @@ export function AdminOrdersPage() {
         </section>
       ) : (
         <>
+          {isEvaluator && !isAdmin && (
+            <section className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-lg">
+              <div
+                className="bg-primary-container text-on-primary-container border border-primary rounded-sm p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm"
+                role="status"
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-label text-label-md uppercase">
+                    Evaluator Demo Account · Scoped Operations Mode
+                  </span>
+                  <p className="font-body text-body-sm">
+                    Signed in as {user.email}. You can review the dashboard overview, manage product
+                    catalogue items, update bulk orders, approve quotations, and inspect custom
+                    hampers and customer enquiries. Administrator creation, security settings, and
+                    customer data deletion remain locked to Primary Administrators.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* SUMMARY METRICS */}
           <section className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-section-md">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg">
               <div className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Total Bulk Orders
@@ -310,6 +373,14 @@ export function AdminOrdersPage() {
               </div>
               <div className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Custom Hampers
+                </span>
+                <span className="font-display text-display-md-mobile md:text-display-md tabular-nums text-on-surface">
+                  {hamperCount}
+                </span>
+              </div>
+              <div className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-1">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
                   Customer Enquiries
                 </span>
                 <span className="font-display text-display-md-mobile md:text-display-md tabular-nums text-on-surface">
@@ -331,6 +402,7 @@ export function AdminOrdersPage() {
                   { id: 'orders', label: `Bulk Orders (${orders.length})` },
                   { id: 'quotes', label: `Quotations (${quotes.length})` },
                   { id: 'catalogue', label: `Product Catalogue (${catalogueProducts.length})` },
+                  { id: 'hampers', label: `Custom Hampers (${hampers.length})` },
                   { id: 'enquiries', label: `Customer Enquiries (${contacts.length})` },
                 ] as const
               ).map((item) => (
@@ -339,11 +411,7 @@ export function AdminOrdersPage() {
                   type="button"
                   role="tab"
                   aria-selected={tab === item.id}
-                  onClick={() => {
-                    setTab(item.id);
-                    setErrorMsg(null);
-                    setStatusMsg(null);
-                  }}
+                  onClick={() => handleSelectAdminTab(item.id)}
                   className={
                     tab === item.id
                       ? 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-md bg-secondary text-on-secondary whitespace-nowrap'
@@ -844,14 +912,20 @@ export function AdminOrdersPage() {
                             >
                               Edit
                             </button>
-                            <button
-                              type="button"
-                              disabled={busyId === p.id}
-                              onClick={() => void handleDeleteProduct(p.id)}
-                              className="font-label text-label-sm text-error hover:underline disabled:opacity-60"
-                            >
-                              Delete
-                            </button>
+                            {isAdmin ? (
+                              <button
+                                type="button"
+                                disabled={busyId === p.id}
+                                onClick={() => void handleDeleteProduct(p.id)}
+                                className="font-label text-label-sm text-error hover:underline disabled:opacity-60"
+                              >
+                                Delete
+                              </button>
+                            ) : (
+                              <span className="font-label text-label-sm text-on-surface-variant">
+                                Admin Only
+                              </span>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -861,7 +935,59 @@ export function AdminOrdersPage() {
               </div>
             )}
 
-            {/* TAB 4: CUSTOMER ENQUIRIES */}
+            {/* TAB 4: CUSTOM HAMPERS MANAGEMENT */}
+            {tab === 'hampers' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                {hampers.length === 0 ? (
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    No custom corporate hampers submitted yet.
+                  </p>
+                ) : (
+                  hampers.map((h) => (
+                    <article
+                      key={h.id}
+                      className="bg-surface-container-low border border-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-sm"
+                    >
+                      <div className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-xs">
+                        <span className="font-mono text-mono-sm text-on-surface">{h.id}</span>
+                        <span className="font-label text-label-sm uppercase text-primary">
+                          {h.occasion}
+                        </span>
+                      </div>
+                      <h3 className="font-title text-title-md text-on-surface">
+                        {h.boxName} · {h.batchQty} units
+                      </h3>
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        Client / City: {h.companyCity}
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface">
+                        Contents: {h.items.map((i) => `${i.name} (×${i.qty})`).join(', ')}
+                      </p>
+                      {h.brandingOptions.length > 0 && (
+                        <p className="font-body text-body-sm text-on-surface-variant">
+                          Branding: {h.brandingOptions.join(', ')}
+                        </p>
+                      )}
+                      {h.giftMessage && (
+                        <p className="font-body text-body-sm text-on-surface-variant italic">
+                          &ldquo;{h.giftMessage}&rdquo;
+                        </p>
+                      )}
+                      <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                        <span className="font-mono text-mono-sm text-on-surface-variant">
+                          Quote Ref: {h.quoteRef} · ₹{h.perHamper.toLocaleString('en-IN')}/unit
+                        </span>
+                        <span className="font-headline text-title-lg tabular-nums text-primary">
+                          ₹{h.total.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* TAB 5: CUSTOMER ENQUIRIES */}
             {tab === 'enquiries' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
                 {contacts.length === 0 ? (

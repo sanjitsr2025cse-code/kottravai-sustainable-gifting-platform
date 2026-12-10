@@ -31,6 +31,18 @@ service cloud.firestore {
       );
     }
 
+    function isEvaluator() {
+      return isSignedIn() && (
+        request.auth.token.role == 'evaluator' ||
+        exists(/databases/$(database)/documents/evaluators/$(request.auth.uid)) ||
+        request.auth.token.email == 'evaluator@kottravai.demo'
+      );
+    }
+
+    function isOperationsUser() {
+      return isAdmin() || isEvaluator();
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -59,7 +71,7 @@ service cloud.firestore {
         && isValidId(data.uid)
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
-        && data.role is string && data.role in ['customer', 'admin']
+        && data.role is string && data.role in ['customer', 'evaluator', 'admin']
         && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 140))
         && (!('city' in data) || (data.city is string && data.city.size() <= 80))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
@@ -227,7 +239,7 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // Users (PII strictly restricted to owner or admin; role immutable by user)
+    // Users (PII strictly restricted to owner or primary admin; role immutable by user; evaluator cannot list/read others or delete)
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
@@ -236,7 +248,10 @@ service cloud.firestore {
         && isOwner(userId)
         && isValidUserProfile(incoming())
         && incoming().uid == userId
-        && incoming().role == 'customer'
+        && (
+          incoming().role == 'customer' ||
+          (incoming().role == 'evaluator' && isEvaluator())
+        )
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isSignedIn()
@@ -253,39 +268,61 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(userId);
     }
 
-    // Admins Registry (strictly admin-managed)
+    // Admins Registry (strictly primary-admin-managed; blocked for evaluators and customers)
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isAdmin()
+      allow create: if isSignedIn()
         && isValidId(adminId)
         && isValidAdminRole(incoming())
+        && isAdmin()
         && incoming().uid == adminId
         && incoming().createdAt == request.time;
-      allow update: if isAdmin()
+      allow update: if isSignedIn()
         && isValidId(adminId)
         && isValidAdminRole(incoming())
+        && isAdmin()
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(adminId);
     }
 
-    // Authoritative Product Catalogue (Admin writes; authenticated reads)
+    // Evaluators Registry (strictly primary-admin-managed)
+    match /evaluators/{evaluatorId} {
+      allow get: if isValidId(evaluatorId) && (isOwner(evaluatorId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(evaluatorId)
+        && isValidAdminRole(incoming())
+        && isAdmin()
+        && incoming().uid == evaluatorId
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(evaluatorId)
+        && isValidAdminRole(incoming())
+        && isAdmin()
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(evaluatorId);
+    }
+
+    // Authoritative Product Catalogue (Public catalogue read; Admin & Evaluator can create/update; Primary Admin only can delete)
     match /products/{productId} {
-      allow get: if isValidEntityId(productId) && isSignedIn();
-      allow list: if isSignedIn();
-      allow create, update: if isAdmin()
+      allow get: if isValidEntityId(productId);
+      allow list: if resource.data.id is string;
+      allow create, update: if isSignedIn()
         && isValidEntityId(productId)
         && isValidCatalogueProduct(incoming())
+        && isOperationsUser()
         && incoming().id == productId
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidEntityId(productId);
     }
 
-    // Corporate Bulk Orders (ownerUid scoped)
+    // Corporate Bulk Orders (ownerUid scoped; Admin & Evaluator can view/update status; Primary Admin only can delete)
     match /orders/{orderId} {
-      allow get: if isValidEntityId(orderId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isValidEntityId(orderId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isOperationsUser());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isOperationsUser());
       allow create: if isVerifiedUser()
         && isValidEntityId(orderId)
         && isValidBulkOrder(incoming())
@@ -295,11 +332,11 @@ service cloud.firestore {
         && incoming().status == 'Submitted'
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isVerifiedUser()
+      allow update: if isSignedIn()
         && isValidEntityId(orderId)
         && isValidBulkOrder(incoming())
-        && isAdmin()
-        && (existing().status != 'Dispatched' || isAdmin())
+        && isOperationsUser()
+        && (existing().status != 'Dispatched' || isOperationsUser())
         && incoming().id == existing().id
         && incoming().ownerUid == existing().ownerUid
         && incoming().createdAt == existing().createdAt
@@ -311,10 +348,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidEntityId(orderId);
     }
 
-    // Corporate Quotation Requests (ownerUid scoped; Estimated vs Approved separation)
+    // Corporate Quotation Requests (ownerUid scoped; Admin & Evaluator can review/approve; Primary Admin only can delete)
     match /quotes/{quoteId} {
-      allow get: if isValidEntityId(quoteId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isValidEntityId(quoteId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isOperationsUser());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isOperationsUser());
       allow create: if isVerifiedUser()
         && isValidEntityId(quoteId)
         && isValidQuotation(incoming())
@@ -324,9 +361,10 @@ service cloud.firestore {
         && !('approvedTotal' in incoming())
         && !('approvedBy' in incoming())
         && incoming().createdAt == request.time;
-      allow update: if isAdmin()
+      allow update: if isSignedIn()
         && isValidEntityId(quoteId)
         && isValidQuotation(incoming())
+        && isOperationsUser()
         && incoming().ref == existing().ref
         && incoming().ownerUid == existing().ownerUid
         && incoming().createdAt == existing().createdAt
@@ -334,10 +372,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidEntityId(quoteId);
     }
 
-    // Custom Hampers (ownerUid scoped)
+    // Custom Hampers (ownerUid scoped; Admin & Evaluator can view; Primary Admin only can delete)
     match /hampers/{hamperId} {
-      allow get: if isValidEntityId(hamperId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isValidEntityId(hamperId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isOperationsUser());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isOperationsUser());
       allow create: if isVerifiedUser()
         && isValidEntityId(hamperId)
         && isValidCustomHamper(incoming())
@@ -347,10 +385,10 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidEntityId(hamperId);
     }
 
-    // Contact Enquiries (ownerUid scoped)
+    // Contact Enquiries (ownerUid scoped; Admin & Evaluator can view; Primary Admin only can delete)
     match /contacts/{contactId} {
-      allow get: if isValidEntityId(contactId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isAdmin());
-      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isValidEntityId(contactId) && isSignedIn() && ((resource != null && existing().ownerUid == request.auth.uid) || isOperationsUser());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isOperationsUser());
       allow create: if isVerifiedUser()
         && isValidEntityId(contactId)
         && isValidContactEnquiry(incoming())

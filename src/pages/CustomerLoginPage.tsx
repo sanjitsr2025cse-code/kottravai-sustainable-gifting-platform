@@ -6,7 +6,7 @@ export function CustomerLoginPage() {
     navigate,
     user,
     authReady,
-    isAdmin,
+    canAccessAdminDashboard,
     loginWithEmail,
     signInWithGoogle,
     authBusy,
@@ -15,6 +15,7 @@ export function CustomerLoginPage() {
   } = useStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -26,9 +27,9 @@ export function CustomerLoginPage() {
 
   useEffect(() => {
     if (authReady && user) {
-      navigate(isAdmin ? '/admin' : '/dashboard');
+      navigate(canAccessAdminDashboard ? '/admin' : '/dashboard');
     }
-  }, [authReady, user, isAdmin, navigate]);
+  }, [authReady, user, canAccessAdminDashboard, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -37,7 +38,7 @@ export function CustomerLoginPage() {
     setSubmitting(true);
     try {
       const result = await loginWithEmail({ email, password });
-      navigate(result.isAdmin ? '/admin' : '/dashboard');
+      navigate(result.isAdmin || result.isEvaluator ? '/admin' : '/dashboard');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Invalid email or password.');
     } finally {
@@ -101,14 +102,26 @@ export function CustomerLoginPage() {
                   Forgot password?
                 </button>
               </div>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full px-gutter-md py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full pl-gutter-md pr-11 py-gutter-sm bg-surface border border-outline-variant rounded-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 inline-flex items-center justify-center rounded-sm text-on-surface-variant hover:text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    {showPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
             </label>
 
             {visibleError && (

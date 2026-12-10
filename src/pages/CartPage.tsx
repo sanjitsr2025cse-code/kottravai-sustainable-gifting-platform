@@ -1,23 +1,53 @@
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
-import { CATALOGUE } from '../data/catalogue';
 
 export function CartPage() {
-  const { cart, updateCartQty, removeFromCart, navigate, setQuotePrefill } = useStore();
+  const {
+    cart,
+    liveCatalogue,
+    updateCartQty,
+    removeFromCart,
+    navigate,
+    setQuotePrefill,
+    setBulkOrderPrefill,
+  } = useStore();
 
-  const totalUnits = cart.reduce((sum, item) => sum + item.qty, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const resolvedItems = cart.map((item) => {
+    const live = liveCatalogue.find((p) => p.id === item.id);
+    const price = live ? live.price : item.price;
+    const moq = live ? live.moq : item.moq;
+    const img = live ? live.img : item.img;
+    return { ...item, price, moq, img };
+  });
+
+  const totalUnits = resolvedItems.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = resolvedItems.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   const handleProceedToQuote = () => {
-    if (cart.length > 0) {
-      const lead = cart[0];
+    if (resolvedItems.length > 0) {
+      const lead = resolvedItems[0];
       setQuotePrefill({
         productId: lead.id,
         productPrice: lead.price,
-        qty: Math.max(20, totalUnits),
+        qty: Math.max(lead.moq, totalUnits),
+        cartItems: resolvedItems.map((i) => ({
+          id: i.id,
+          name: i.name,
+          price: i.price,
+          qty: i.qty,
+        })),
       });
     }
     navigate('/quote');
+  };
+
+  const handleConvertToBulkOrder = () => {
+    if (resolvedItems.length > 0) {
+      setBulkOrderPrefill({
+        lines: resolvedItems.map((i) => ({ id: i.id, qty: i.qty })),
+      });
+    }
+    navigate('/orders');
   };
 
   return (
@@ -48,7 +78,7 @@ export function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
           {/* LEFT 8 COLUMNS */}
           <div className="lg:col-span-8 flex flex-col divide-y divide-outline-variant border-y border-outline-variant">
-            {cart.length === 0 ? (
+            {resolvedItems.length === 0 ? (
               <div className="py-section-md text-center flex flex-col items-center gap-gutter-md">
                 <p className="font-headline text-headline-md text-on-surface">
                   Your gifting selection bag is currently empty.
@@ -62,7 +92,7 @@ export function CartPage() {
                 </button>
               </div>
             ) : (
-              cart.map((item) => (
+              resolvedItems.map((item) => (
                 <div
                   key={item.id}
                   className="py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg"
@@ -70,7 +100,7 @@ export function CartPage() {
                   <div className="flex items-center gap-gutter-md">
                     <div className="w-24 h-24 rounded-sm overflow-hidden bg-surface-container shrink-0">
                       <SafeImage
-                        src={CATALOGUE.find((p) => p.id === item.id)?.img ?? item.img}
+                        src={item.img}
                         alt={item.name}
                         className="w-full h-full object-cover"
                       />
@@ -98,7 +128,7 @@ export function CartPage() {
                         type="button"
                         onClick={() => updateCartQty(item.id, -5)}
                         aria-label={`Decrease quantity of ${item.name}`}
-                        className="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center"
+                        className="w-10 h-10 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center"
                       >
                         −
                       </button>
@@ -109,7 +139,7 @@ export function CartPage() {
                         type="button"
                         onClick={() => updateCartQty(item.id, 5)}
                         aria-label={`Increase quantity of ${item.name}`}
-                        className="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center"
+                        className="w-10 h-10 rounded-sm border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center"
                       >
                         +
                       </button>
@@ -121,7 +151,7 @@ export function CartPage() {
                       type="button"
                       onClick={() => removeFromCart(item.id)}
                       aria-label={`Remove ${item.name}`}
-                      className="text-on-surface-variant hover:text-error"
+                      className="w-10 h-10 inline-flex items-center justify-center text-on-surface-variant hover:text-error"
                     >
                       <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
                         close
@@ -163,18 +193,20 @@ export function CartPage() {
             <div className="flex flex-col gap-gutter-sm pt-gutter-sm">
               <button
                 type="button"
+                disabled={resolvedItems.length === 0}
                 onClick={handleProceedToQuote}
-                className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-primary text-on-primary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container disabled:opacity-50 whitespace-nowrap"
               >
                 Proceed to Quotation
               </button>
 
               <button
                 type="button"
-                onClick={() => navigate('/create-hamper')}
-                className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap"
+                disabled={resolvedItems.length === 0}
+                onClick={handleConvertToBulkOrder}
+                className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary disabled:opacity-50 whitespace-nowrap"
               >
-                Continue to Hamper Builder
+                Convert Bag to Bulk Order
               </button>
             </div>
           </aside>

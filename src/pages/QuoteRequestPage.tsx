@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import type { User } from 'firebase/auth';
 import { useStore } from '../context/StoreContext';
 import { CATALOGUE, type QuotationRecord } from '../data/catalogue';
 
@@ -48,10 +49,13 @@ export function QuoteRequestPage() {
     navigate,
     user,
     userProfile,
+    isEvaluator,
     catalogueProducts,
     submitQuote,
     quotePrefill,
     setQuotePrefill,
+    openAuthModal,
+    refreshCurrentUser,
   } = useStore();
 
   const availableProducts =
@@ -82,6 +86,9 @@ export function QuoteRequestPage() {
   const [deliveryCity, setDeliveryCity] = useState('');
   const [expectedDate, setExpectedDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [bagItemsSummary, setBagItemsSummary] = useState<
+    { id: string; name: string; price: number; qty: number }[] | null
+  >(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedQuote, setConfirmedQuote] = useState<QuotationRecord | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -110,6 +117,13 @@ export function QuoteRequestPage() {
     if (quotePrefill.customLabel !== undefined) {
       setCustomizationOptionId(mapCustomOption(quotePrefill.customLabel));
     }
+    if (quotePrefill.cartItems && quotePrefill.cartItems.length > 0) {
+      setBagItemsSummary(quotePrefill.cartItems);
+      const summaryText = quotePrefill.cartItems
+        .map((ci) => `${ci.name} (${ci.qty} units @ ₹${ci.price})`)
+        .join('; ');
+      setNotes((prev) => prev || `Selected bag items: ${summaryText}`);
+    }
     setQuotePrefill(null);
   }, [quotePrefill, setQuotePrefill, availableProducts]);
 
@@ -134,26 +148,14 @@ export function QuoteRequestPage() {
   const estimatedTotal = baseSubtotal - discountAmount + packTotal + customTotal;
   const perGift = Math.round(estimatedTotal / cleanQty);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-
-    if (!user) {
-      setErrorMsg('Please sign in to your customer account to submit an official quotation.');
-      return;
-    }
-    if (!user.emailVerified) {
-      setErrorMsg(
-        'Please verify your email address in your Customer Dashboard before submitting a quotation.',
-      );
-      return;
-    }
+  const executeSubmitQuote = async (activeUser: User) => {
     if (!selectedProduct) {
       setErrorMsg('Please select a catalogue product.');
       return;
     }
 
     setSubmitting(true);
+    setErrorMsg(null);
     try {
       const quote = await submitQuote({
         productId: selectedProduct.id,
@@ -161,8 +163,8 @@ export function QuoteRequestPage() {
         packagingOptionId,
         customizationOptionId,
         companyName,
-        contactPerson,
-        email,
+        contactPerson: contactPerson.trim() || activeUser.displayName || 'Corporate Buyer',
+        email: email.trim() || activeUser.email || '',
         phone,
         occasion,
         deliveryCity: deliveryCity.trim() || 'Bengaluru',
@@ -175,6 +177,43 @@ export function QuoteRequestPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!selectedProduct) {
+      setErrorMsg('Please select a catalogue product.');
+      return;
+    }
+
+    if (!user) {
+      openAuthModal({
+        tab: 'login',
+        reason: 'Sign in or create an account to submit your official quotation request.',
+        redirectTo: '/quote',
+        onAuthenticated: async (signedInUser) => {
+          if (signedInUser.emailVerified) {
+            await executeSubmitQuote(signedInUser);
+          } else {
+            setErrorMsg(
+              'Please verify your email address to submit your official quotation request.',
+            );
+          }
+        },
+      });
+      return;
+    }
+
+    if (!user.emailVerified && !isEvaluator) {
+      setErrorMsg(
+        'Please verify your email address before submitting an official quotation.',
+      );
+      return;
+    }
+
+    await executeSubmitQuote(user);
   };
 
   return (
@@ -190,9 +229,8 @@ export function QuoteRequestPage() {
               Request a Tailored Quotation
             </h1>
             <p className="font-body text-body-md text-on-surface-variant text-pretty">
-              Share your gifting occasion, approximate quantity, and timeline. Final pricing, MOQ
-              validation, and volume tiers are computed authoritatively on our server upon
-              submission.
+              Share your gifting occasion, approximate quantity, and timeline. Calculated with live
+              catalogue pricing and automatic volume tier discounts upon submission.
             </p>
           </div>
         </div>
@@ -408,32 +446,53 @@ export function QuoteRequestPage() {
                   <div className="flex items-center gap-gutter-sm">
                     <button
                       type="button"
-                      onClick={() => navigate('/login')}
+                      onClick={() =>
+                        openAuthModal({
+                          tab: 'login',
+                          reason: 'Sign in to submit your quotation and track approval status.',
+                          redirectTo: '/quote',
+                        })
+                      }
                       className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
                     >
                       Customer Sign In
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate('/register')}
+                      onClick={() =>
+                        openAuthModal({
+                          tab: 'signup',
+                          reason: 'Create an account to submit quotations and track approvals.',
+                          redirectTo: '/quote',
+                        })
+                      }
                       className="px-gutter-md py-gutter-xs border border-secondary text-secondary rounded-sm font-label text-label-md"
                     >
                       Create Account
                     </button>
                   </div>
                 </div>
-              ) : !user.emailVerified ? (
+              ) : !user.emailVerified && !isEvaluator ? (
                 <div className="bg-primary-container text-on-primary-container border border-primary rounded-sm p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
                   <p className="font-body text-body-sm">
                     Verify your email ({user.email}) before submitting an official quotation.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/dashboard')}
-                    className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
-                  >
-                    Verify on Dashboard
-                  </button>
+                  <div className="flex flex-wrap items-center gap-gutter-xs">
+                    <button
+                      type="button"
+                      onClick={() => void refreshCurrentUser()}
+                      className="px-gutter-md py-gutter-xs border border-primary text-primary rounded-sm font-label text-label-md"
+                    >
+                      Refresh Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/dashboard')}
+                      className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
+                    >
+                      Verify on Dashboard
+                    </button>
+                  </div>
                 </div>
               ) : null}
 
@@ -447,7 +506,17 @@ export function QuoteRequestPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('/dashboard')}
+                  onClick={() => {
+                    if (!user) {
+                      openAuthModal({
+                        tab: 'login',
+                        reason: 'Sign in to view your saved quotations in your Customer Dashboard.',
+                        redirectTo: '/dashboard',
+                      });
+                    } else {
+                      navigate('/dashboard');
+                    }
+                  }}
                   className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap"
                 >
                   View My Quotations
@@ -462,18 +531,33 @@ export function QuoteRequestPage() {
 
               {confirmedQuote && (
                 <div
-                  className="bg-primary-container text-on-primary-container rounded-sm p-gutter-md flex flex-col gap-1"
+                  className="bg-primary-container text-on-primary-container rounded-sm p-gutter-md flex flex-col gap-2"
                   role="status"
                 >
                   <span className="font-label text-label-md">
-                    Server-Verified Estimated Quotation Saved · Ref{' '}
+                    Estimated Quotation Confirmed · Ref{' '}
                     <span className="font-mono">{confirmedQuote.ref}</span>
                   </span>
                   <p className="font-body text-body-sm">
-                    Authoritative estimated total: ₹{confirmedQuote.total.toLocaleString('en-IN')}.
-                    Our administrator desk will issue your Business-Approved Final Quotation within
-                    24 business hours.
+                    Estimated total: ₹{confirmedQuote.total.toLocaleString('en-IN')}. Our corporate
+                    desk will issue your Business-Approved Final Quotation within 24 business hours.
                   </p>
+                  <div className="flex flex-wrap items-center gap-gutter-md pt-1">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="font-label text-label-md underline"
+                    >
+                      Print / Save Estimate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/dashboard?tab=quotes')}
+                      className="font-label text-label-md underline"
+                    >
+                      View in Dashboard
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -541,13 +625,29 @@ export function QuoteRequestPage() {
               </span>
             </div>
 
+            {bagItemsSummary && bagItemsSummary.length > 1 && (
+              <div className="bg-surface border border-outline-variant rounded-sm p-gutter-sm flex flex-col gap-1">
+                <span className="font-label text-label-sm uppercase text-primary">
+                  Included Bag Items ({bagItemsSummary.length})
+                </span>
+                <ul className="font-body text-body-sm text-on-surface-variant space-y-0.5">
+                  {bagItemsSummary.map((ci) => (
+                    <li key={ci.id} className="flex justify-between gap-2 tabular-nums">
+                      <span className="truncate">{ci.name}</span>
+                      <span>×{ci.qty}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="bg-surface border border-outline-variant rounded-sm p-gutter-md flex flex-col gap-1 mt-gutter-xs">
               <span className="font-label text-label-sm uppercase text-on-surface">
                 Estimate vs. Final Quotation
               </span>
               <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-                All submitted quotations are verified and calculated server-side against live
-                catalogue prices (50+: 5%, 150+: 10%, 300+: 15%).
+                Quotations are calculated from live catalogue prices with automatic volume tiers
+                (50+: 5%, 150+: 10%, 300+: 15%).
               </p>
             </div>
           </aside>

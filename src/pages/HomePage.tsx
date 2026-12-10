@@ -2,16 +2,16 @@ import { HeroCraftStage } from '../components/HeroCraftStage';
 import { PhotoTrailSection } from '../components/PhotoTrailSection';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
-import { CATALOGUE, STITCH_IMAGES, type ProductCategory } from '../data/catalogue';
+import { STITCH_IMAGES, type ProductCategory } from '../data/catalogue';
 
 export function HomePage() {
-  const { navigate, setShopCategoryFilter, setQuotePrefill } = useStore();
+  const { navigate, setShopCategoryFilter, setQuotePrefill, liveCatalogue } = useStore();
 
   const featuredProducts = [
-    CATALOGUE.find((p) => p.id === 'kulhad-set'),
-    CATALOGUE.find((p) => p.id === 'indigo-cotton-throw'),
-    CATALOGUE.find((p) => p.id === 'wellness-box'),
-    CATALOGUE.find((p) => p.id === 'festive-hamper'),
+    liveCatalogue.find((p) => p.id === 'terracotta-water-carafe'),
+    liveCatalogue.find((p) => p.id === 'indigo-cotton-throw'),
+    liveCatalogue.find((p) => p.id === 'vetiver-charcoal-soap-quartet'),
+    liveCatalogue.find((p) => p.id === 'diwali-brass-urli-diya-edition'),
   ].filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const goToCategory = (category: ProductCategory | 'All') => {
@@ -470,6 +470,33 @@ export function HomePage() {
                 Gift Finder
               </button>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-section-md pt-gutter-xl border-t border-outline-variant grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div className="flex flex-col gap-1">
+            <span className="font-title text-title-md text-on-surface">GST Tax Invoicing</span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Compliant HSN billing and corporate PO support for every bulk order.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-title text-title-md text-on-surface">Pan-India Dispatch</span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Single-warehouse delivery or split multi-address fulfillment for remote teams.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-title text-title-md text-on-surface">Direct Artisan Clusters</span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Fair batch pricing across Tamil Nadu pottery, weaving, and palm-leaf ateliers.
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-title text-title-md text-on-surface">Sample Kits Available</span>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Evaluate finishes and packaging quality before confirming volume batches.
+            </p>
           </div>
         </div>
       </section>

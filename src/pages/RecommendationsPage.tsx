@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { SafeImage } from '../components/SafeImage';
 import { useStore } from '../context/StoreContext';
 import {
-  CATALOGUE,
+  HAMPER_PIECES,
   scoreProduct,
   type RecommendationBrief,
   type ScoredRecommendation,
@@ -26,10 +26,12 @@ interface AiBriefResponse {
 }
 
 export function RecommendationsPage() {
-  const { navigate, setQuotePrefill } = useStore();
+  const { navigate, liveCatalogue, setQuotePrefill, setHamperInitialItems } = useStore();
   const [brief, setBrief] = useState<RecommendationBrief>(DEFAULT_BRIEF);
   const [ranked, setRanked] = useState<ScoredRecommendation[]>(() =>
-    CATALOGUE.map((p) => scoreProduct(p, DEFAULT_BRIEF))
+    liveCatalogue
+      .filter((p) => p.inStock)
+      .map((p) => scoreProduct(p, DEFAULT_BRIEF))
       .sort((a, b) => b.score - a.score)
       .slice(0, 5),
   );
@@ -39,7 +41,9 @@ export function RecommendationsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const localRanked = CATALOGUE.map((p) => scoreProduct(p, brief))
+    const pool = liveCatalogue.filter((p) => p.inStock);
+    const localRanked = pool
+      .map((p) => scoreProduct(p, brief))
       .sort((a, b) => b.score - a.score)
       .slice(0, 5);
     setRanked(localRanked);
@@ -62,7 +66,30 @@ export function RecommendationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [brief]);
+  }, [brief, liveCatalogue]);
+
+  const handleCombineInHamper = () => {
+    const pickedIds = new Set<string>();
+    const pieces: { id: string; name: string; price: number; qty: number }[] = [];
+    for (const rec of ranked.slice(0, 3)) {
+      const words = rec.product.name
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length > 3);
+      const match =
+        HAMPER_PIECES.find(
+          (hp) => !pickedIds.has(hp.id) && words.some((w) => hp.name.toLowerCase().includes(w)),
+        ) ?? HAMPER_PIECES.find((hp) => !pickedIds.has(hp.id) && hp.category === rec.product.category);
+      if (match) {
+        pickedIds.add(match.id);
+        pieces.push({ id: match.id, name: match.name, price: match.price, qty: 1 });
+      }
+    }
+    if (pieces.length > 0) {
+      setHamperInitialItems(pieces);
+    }
+    navigate('/create-hamper');
+  };
 
   const handleGenerateAiNotes = async () => {
     setAiLoading(true);
@@ -166,7 +193,7 @@ export function RecommendationsPage() {
                 <input
                   type="range"
                   min={800}
-                  max={3000}
+                  max={5000}
                   step={100}
                   value={brief.budget}
                   onChange={(e) =>
@@ -176,7 +203,7 @@ export function RecommendationsPage() {
                 />
                 <div className="flex justify-between font-body text-body-sm text-on-surface-variant tabular-nums">
                   <span>₹800</span>
-                  <span>₹3,000</span>
+                  <span>₹5,000</span>
                 </div>
               </label>
 
@@ -311,7 +338,7 @@ export function RecommendationsPage() {
               </div>
               <button
                 type="button"
-                onClick={() => navigate('/create-hamper')}
+                onClick={handleCombineInHamper}
                 className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary whitespace-nowrap self-start sm:self-auto"
               >
                 Combine in Hamper

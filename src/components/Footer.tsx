@@ -2,7 +2,7 @@ import { useStore } from '../context/StoreContext';
 import { KottravaiLogo } from './Header';
 
 export function Footer() {
-  const { navigate, setShopCategoryFilter, user, isAdmin } = useStore();
+  const { navigate, setShopCategoryFilter, user, isAdmin, openAuthModal } = useStore();
 
   const goCategory = (cat: string) => {
     setShopCategoryFilter(cat);
@@ -125,34 +125,22 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-gutter-sm gap-y-gutter-xs font-body text-body-sm text-secondary-container">
             <span>© 2026 Kottravai. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <span>
-              Developed by{' '}
-              <a
-                href="https://www.linkedin.com/in/sanjitsr2025cse"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-on-secondary hover:underline underline-offset-4"
-              >
-                Sanjit SR
-              </a>{' '}
-              (
-              <a
-                href="https://github.com/sanjitsr2025cse-code"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-on-secondary hover:underline underline-offset-4"
-              >
-                GitHub
-              </a>
-              )
-            </span>
+            <span>Handcrafted Sustainable Corporate Gifting</span>
           </div>
           <div className="flex items-center gap-gutter-lg">
             <a
               href={user ? '/dashboard' : '/login'}
               onClick={(e) => {
                 e.preventDefault();
-                navigate(user ? '/dashboard' : '/login');
+                if (user) {
+                  navigate('/dashboard');
+                } else {
+                  openAuthModal({
+                    tab: 'login',
+                    reason: 'Sign in to access your Customer Dashboard.',
+                    redirectTo: '/dashboard',
+                  });
+                }
               }}
               className="font-body text-body-sm text-secondary-container hover:text-on-secondary"
             >

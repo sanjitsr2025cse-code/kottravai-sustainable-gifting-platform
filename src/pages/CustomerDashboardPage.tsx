@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useStore } from '../context/StoreContext';
 
 type DashboardTab = 'overview' | 'quotes' | 'orders' | 'hampers' | 'profile';
@@ -10,6 +10,8 @@ export function CustomerDashboardPage() {
     authReady,
     userProfile,
     isAdmin,
+    isEvaluator,
+    canAccessAdminDashboard,
     orders,
     quotes,
     hampers,
@@ -17,9 +19,34 @@ export function CustomerDashboardPage() {
     refreshCurrentUser,
     updateCustomerProfile,
     signOutUser,
+    openAuthModal,
+    setBulkOrderPrefill,
+    setHamperInitialItems,
   } = useStore();
 
-  const [tab, setTab] = useState<DashboardTab>('overview');
+  const [tab, setTab] = useState<DashboardTab>(() => {
+    const param = new URLSearchParams(window.location.search).get('tab');
+    if (
+      param === 'quotes' ||
+      param === 'orders' ||
+      param === 'hampers' ||
+      param === 'profile'
+    ) {
+      return param;
+    }
+    return 'overview';
+  });
+
+  const handleSelectTab = (next: DashboardTab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === 'overview') {
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.set('tab', next);
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+  };
   const [displayName, setDisplayName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [city, setCity] = useState('');
@@ -28,6 +55,18 @@ export function CustomerDashboardPage() {
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const promptedDashboardAuthRef = useRef(false);
+
+  useEffect(() => {
+    if (authReady && !user && !promptedDashboardAuthRef.current) {
+      promptedDashboardAuthRef.current = true;
+      openAuthModal({
+        tab: 'login',
+        reason: 'Sign in to view your Customer Dashboard, saved hampers, and order tracking.',
+        redirectTo: '/dashboard',
+      });
+    }
+  }, [authReady, user, openAuthModal]);
 
   useEffect(() => {
     if (userProfile) {
@@ -47,7 +86,7 @@ export function CustomerDashboardPage() {
     setErrorMsg(null);
     try {
       await updateCustomerProfile({ displayName, companyName, city, phone });
-      setProfileMsg('Profile updated in Cloud Firestore.');
+      setProfileMsg('Profile details saved.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to save profile changes.');
     } finally {
@@ -93,14 +132,26 @@ export function CustomerDashboardPage() {
           <div className="flex flex-wrap gap-gutter-sm">
             <button
               type="button"
-              onClick={() => navigate('/login')}
+              onClick={() =>
+                openAuthModal({
+                  tab: 'login',
+                  reason: 'Sign in to view your Customer Dashboard.',
+                  redirectTo: '/dashboard',
+                })
+              }
               className="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-on-primary-container"
             >
               Customer Sign In
             </button>
             <button
               type="button"
-              onClick={() => navigate('/register')}
+              onClick={() =>
+                openAuthModal({
+                  tab: 'signup',
+                  reason: 'Create an account to view your Customer Dashboard.',
+                  redirectTo: '/dashboard',
+                })
+              }
               className="px-gutter-lg py-gutter-sm border border-secondary text-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary"
             >
               Create Account
@@ -118,14 +169,15 @@ export function CustomerDashboardPage() {
         <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
           <div>
             <span className="font-label text-label-sm uppercase text-on-surface-variant block mb-gutter-xs">
-              Customer Dashboard · Role: {isAdmin ? 'Admin' : 'Customer'}
+              Customer Dashboard ·{' '}
+              {isAdmin ? 'Administrator Account' : isEvaluator ? 'Evaluator Demo' : 'Corporate Buyer Account'}
             </span>
             <h1 className="font-display text-display-md-mobile md:text-display-md text-on-surface">
               Welcome, {user.displayName || user.email}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-gutter-md">
-            {isAdmin && (
+            {canAccessAdminDashboard && (
               <button
                 type="button"
                 onClick={() => navigate('/admin')}
@@ -144,7 +196,7 @@ export function CustomerDashboardPage() {
             <button
               type="button"
               onClick={() => {
-                void signOutUser().then(() => navigate('/login'));
+                void signOutUser().then(() => navigate('/'));
               }}
               className="font-label text-label-md text-on-surface-variant hover:text-primary"
             >
@@ -155,7 +207,7 @@ export function CustomerDashboardPage() {
       </section>
 
       {/* EMAIL VERIFICATION BANNER */}
-      {!user.emailVerified && (
+      {!user.emailVerified && !isEvaluator && (
         <section className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin pt-gutter-lg">
           <div
             className="bg-primary-container text-on-primary-container border border-primary rounded-sm p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"
@@ -209,7 +261,7 @@ export function CustomerDashboardPage() {
               type="button"
               role="tab"
               aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
+              onClick={() => handleSelectTab(item.id)}
               className={
                 tab === item.id
                   ? 'px-gutter-md py-gutter-xs rounded-sm bg-secondary text-on-secondary font-label text-label-md whitespace-nowrap'
@@ -232,7 +284,7 @@ export function CustomerDashboardPage() {
               </span>
               <button
                 type="button"
-                onClick={() => setTab('quotes')}
+                onClick={() => handleSelectTab('quotes')}
                 className="self-start font-label text-label-md text-primary hover:underline mt-1"
               >
                 View Quotation History
@@ -275,7 +327,7 @@ export function CustomerDashboardPage() {
           <div className="flex flex-col gap-gutter-md">
             {quotes.length === 0 ? (
               <p className="font-body text-body-md text-on-surface-variant">
-                No quotations submitted yet. Use Request a Quote to generate a server-calculated
+                No quotations submitted yet. Use Request a Quote to generate a tailored corporate
                 estimate.
               </p>
             ) : (
@@ -294,7 +346,7 @@ export function CustomerDashboardPage() {
                             : 'bg-primary-container text-on-primary-container'
                         }`}
                       >
-                        {q.status === 'Approved' ? 'Admin-Approved' : 'Estimated'}
+                        {q.status === 'Approved' ? 'Approved' : 'Estimated'}
                       </span>
                     </div>
                     <h3 className="font-title text-title-md text-on-surface">
@@ -303,6 +355,30 @@ export function CustomerDashboardPage() {
                     <p className="font-body text-body-sm text-on-surface-variant">
                       {q.companyName} · {q.deliveryCity} · {q.packagingLabel}
                     </p>
+                    <div className="flex flex-wrap items-center gap-gutter-md pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBulkOrderPrefill({
+                            quoteRef: q.ref,
+                            lines: q.productId ? [{ id: q.productId, qty: q.qty }] : [],
+                            client: q.companyName,
+                            city: q.deliveryCity,
+                          });
+                          navigate('/orders');
+                        }}
+                        className="font-label text-label-md text-primary hover:underline"
+                      >
+                        Place Bulk Order
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="font-label text-label-md text-secondary hover:underline"
+                      >
+                        Print Estimate
+                      </button>
+                    </div>
                   </div>
                   <div className="text-left sm:text-right">
                     <div className="font-headline text-headline-md tabular-nums text-primary">
@@ -377,13 +453,25 @@ export function CustomerDashboardPage() {
                   <p className="font-body text-body-sm text-on-surface-variant">
                     {h.items.map((i) => `${i.name} (×${i.qty})`).join(', ')}
                   </p>
-                  <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+                  <div className="pt-gutter-sm border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
                     <span className="font-mono text-mono-sm text-on-surface-variant">
                       Quote Ref: {h.quoteRef}
                     </span>
-                    <span className="font-headline text-title-lg tabular-nums text-primary">
-                      ₹{h.total.toLocaleString('en-IN')}
-                    </span>
+                    <div className="flex items-center gap-gutter-md">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHamperInitialItems(h.items);
+                          navigate('/create-hamper');
+                        }}
+                        className="font-label text-label-md text-primary hover:underline"
+                      >
+                        Re-open in Builder
+                      </button>
+                      <span className="font-headline text-title-lg tabular-nums text-primary">
+                        ₹{h.total.toLocaleString('en-IN')}
+                      </span>
+                    </div>
                   </div>
                 </article>
               ))
@@ -413,7 +501,7 @@ export function CustomerDashboardPage() {
                 <input
                   type="text"
                   readOnly
-                  value={isAdmin ? 'Administrator' : 'Customer'}
+                  value={isAdmin ? 'Administrator' : isEvaluator ? 'Evaluator Demo' : 'Customer'}
                   className="px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-sm font-mono text-mono-sm text-on-surface-variant"
                 />
               </label>

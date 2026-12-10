@@ -1,15 +1,16 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useStore } from '../context/StoreContext';
 
 export function KottravaiLogo({ dark = false }: { dark?: boolean }) {
   if (dark) {
     return (
-      <span className="inline-flex items-center bg-surface px-2.5 py-1 rounded-sm">
-        <img
-          src="/assets/aistudio/image_a0f93f3f.png"
-          alt="Kottravai"
-          className="h-8 w-auto object-contain mix-blend-multiply"
-        />
+      <span className="inline-flex flex-col leading-none">
+        <span className="font-display text-headline-md tracking-tight text-surface">
+          Kottravai
+        </span>
+        <span className="font-label text-[10px] tracking-[0.14em] uppercase text-secondary-container mt-0.5">
+          Sustainable Craft
+        </span>
       </span>
     );
   }
@@ -32,13 +33,37 @@ export function Header() {
     user,
     authReady,
     isAdmin,
+    isEvaluator,
+    canAccessAdminDashboard,
     authBusy,
     signOutUser,
+    openAuthModal,
   } = useStore();
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAccountMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [accountMenuOpen]);
 
   const isNavActive = (paths: string[]) =>
     paths.some((p) => (p === '/' ? route === '/' : route.startsWith(p)));
@@ -68,11 +93,14 @@ export function Header() {
         </a>
 
         {/* Minimal Editorial Navigation */}
-        <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-gutter-xl">
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-xl"
+        >
           {[
             { label: 'Shop', to: '/shop', active: isNavActive(['/shop', '/product']) },
             {
-              label: 'Corporate Gifting',
+              label: 'Gift Finder',
               to: '/recommendations',
               active: isNavActive(['/recommendations']),
             },
@@ -81,12 +109,8 @@ export function Header() {
               to: '/create-hamper',
               active: isNavActive(['/create-hamper']),
             },
+            { label: 'Bulk Orders', to: '/orders', active: isNavActive(['/orders']) },
             { label: 'About', to: '/about', active: isNavActive(['/about']) },
-            {
-              label: 'Sustainability',
-              to: '/sustainability',
-              active: isNavActive(['/sustainability']),
-            },
             { label: 'Contact', to: '/contact', active: isNavActive(['/contact']) },
           ].map((item) => (
             <a
@@ -123,7 +147,7 @@ export function Header() {
           </button>
 
           {/* Account Menu / Customer Login */}
-          <div className="relative">
+          <div ref={accountMenuRef} className="relative">
             {user ? (
               <button
                 type="button"
@@ -147,7 +171,7 @@ export function Header() {
               <button
                 type="button"
                 disabled={!authReady || authBusy}
-                onClick={() => navigate('/login')}
+                onClick={() => openAuthModal({ tab: 'login' })}
                 aria-label="Customer sign in"
                 className="inline-flex items-center gap-1 h-10 px-2.5 rounded-full text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
               >
@@ -169,6 +193,11 @@ export function Header() {
                   <p className="font-body text-body-sm text-on-surface-variant truncate">
                     {user.email}
                   </p>
+                  {isEvaluator && !isAdmin && (
+                    <span className="inline-block mt-1 font-label text-label-sm uppercase px-1.5 py-0.5 rounded-sm bg-primary-container text-on-primary-container">
+                      Evaluator Demo Account
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -190,7 +219,7 @@ export function Header() {
                 >
                   Bulk Orders &amp; Tracking
                 </button>
-                {isAdmin && (
+                {canAccessAdminDashboard && (
                   <button
                     type="button"
                     onClick={() => {
@@ -256,7 +285,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               {mobileMenuOpen ? 'close' : 'menu'}
@@ -300,7 +329,7 @@ export function Header() {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="xl:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
+          className="lg:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md flex flex-col gap-gutter-sm"
         >
           {[
             { label: 'Shop Catalogue', to: '/shop' },
@@ -308,7 +337,7 @@ export function Header() {
             { label: 'Create a Hamper', to: '/create-hamper' },
             ...(user ? [{ label: 'Customer Dashboard', to: '/dashboard' }] : []),
             { label: 'Bulk Orders & Tracking', to: '/orders' },
-            ...(isAdmin ? [{ label: 'Admin Dashboard', to: '/admin' }] : []),
+            ...(canAccessAdminDashboard ? [{ label: 'Admin Dashboard', to: '/admin' }] : []),
             { label: 'About Kottravai', to: '/about' },
             { label: 'Sustainability', to: '/sustainability' },
             { label: 'Contact', to: '/contact' },
@@ -333,7 +362,7 @@ export function Header() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  navigate('/login');
+                  openAuthModal({ tab: 'login' });
                 }}
                 className="text-left py-gutter-xs font-label text-label-md text-primary"
               >
@@ -343,7 +372,7 @@ export function Header() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  navigate('/register');
+                  openAuthModal({ tab: 'signup' });
                 }}
                 className="text-left py-gutter-xs font-label text-label-md text-secondary"
               >

@@ -35,6 +35,12 @@ const TRAIL_IMAGES = [
   STITCH_IMAGES.bananaFiberBaskets,
   STITCH_IMAGES.coconutSoapHolders,
   STITCH_IMAGES.brassUrlisDiyas,
+  STITCH_IMAGES.terracottaCarafeSet,
+  STITCH_IMAGES.khadiLinenStole,
+  STITCH_IMAGES.herbalAyurvedicElixir,
+  STITCH_IMAGES.corkBrassDeskKit,
+  STITCH_IMAGES.festiveBrassHamper,
+  STITCH_IMAGES.palmFiberTote,
 ];
 
 const MIN_SPAWN_DISTANCE = 84;
@@ -58,15 +64,50 @@ export function PhotoTrailSection({
   const imgIdxRef = useRef(0);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    if (prefersReducedMotion) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) {
+      return;
+    }
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return;
+
+    const target = containerRef.current;
+    if (!target) return;
+
+    let cancelled = false;
+    const preloadTrailImages = () => {
+      if (cancelled) return;
       for (const src of TRAIL_IMAGES) {
         const img = new Image();
         img.decoding = 'async';
         img.src = src;
       }
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, []);
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const timer = window.setTimeout(preloadTrailImages, 3000);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          preloadTrailImages();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+
+    observer.observe(target);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [prefersReducedMotion]);
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLElement>) => {

@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import compression from 'compression';
 import express, { type Request } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,7 @@ const __dirname = path.dirname(__filename);
 interface FirebaseConfigFile {
   projectId: string;
   firestoreDatabaseId: string;
+  apiKey: string;
 }
 
 const firebaseConfig = JSON.parse(
@@ -65,9 +67,67 @@ function sanitizeEntityId(raw: string, fallbackPrefix = 'ID'): string {
   return cleaned.length >= 2 ? cleaned : `${fallbackPrefix}-${Date.now()}`;
 }
 
+const BOOTSTRAPPED_ADMIN_EMAIL = 'sanjit.sr2025cse@sece.ac.in';
+const EVALUATOR_DEMO_EMAIL = 'evaluator@kottravai.demo';
+
+let evaluatorProvisioned = false;
+
+async function ensureEvaluatorDemoAccount(): Promise<void> {
+  if (evaluatorProvisioned || !firebaseConfig.apiKey) return;
+  const password = process.env.EVALUATOR_DEMO_PASSWORD || 'KottravaiDemo@2026';
+  const signUpUrl = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+  try {
+    const res = await fetch(signUpUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: EVALUATOR_DEMO_EMAIL,
+        password,
+        returnSecureToken: false,
+      }),
+    });
+    const data = (await res.json()) as {
+      localId?: string;
+      error?: { message?: string };
+    };
+    if (res.ok && data.localId) {
+      evaluatorProvisioned = true;
+      console.log('[Kottravai] Evaluator demo account provisioned in Firebase Auth.');
+      return;
+    }
+    const errMsg = data.error?.message || '';
+    if (errMsg === 'EMAIL_EXISTS') {
+      evaluatorProvisioned = true;
+      return;
+    }
+    console.warn(`[Kottravai] Evaluator demo provisioning skipped (${errMsg || res.status}).`);
+  } catch (err) {
+    console.warn(
+      '[Kottravai] Evaluator demo provisioning skipped:',
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+type ServerUserRole = 'admin' | 'evaluator' | 'customer';
+
+function resolveDecodedRole(decoded: DecodedIdToken): ServerUserRole {
+  const email = (decoded.email ?? '').toLowerCase();
+  if (decoded.email_verified && (decoded.admin === true || email === BOOTSTRAPPED_ADMIN_EMAIL)) {
+    return 'admin';
+  }
+  if (decoded.role === 'evaluator' || email === EVALUATOR_DEMO_EMAIL) {
+    return 'evaluator';
+  }
+  return 'customer';
+}
+
 async function verifyBearerUser(
   req: Request,
-): Promise<{ token: string; decoded: DecodedIdToken } | { status: number; error: string }> {
+  options?: { allowUnverifiedCustomer?: boolean },
+): Promise<
+  { token: string; decoded: DecodedIdToken; role: ServerUserRole } | { status: number; error: string }
+> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return { status: 401, error: 'Missing Authorization Bearer token.' };
@@ -78,16 +138,38 @@ async function verifyBearerUser(
   }
   try {
     const decoded = await adminAuth.verifyIdToken(token);
-    if (!decoded.email_verified) {
+    const role = resolveDecodedRole(decoded);
+    if (!decoded.email_verified && role !== 'evaluator' && !options?.allowUnverifiedCustomer) {
       return {
         status: 403,
         error: 'Please verify your email address before submitting corporate requests.',
       };
     }
-    return { token, decoded };
+    return { token, decoded, role };
   } catch {
     return { status: 401, error: 'Invalid or expired Firebase authentication token.' };
   }
+}
+
+async function verifyPrimaryAdmin(
+  req: Request,
+): Promise<
+  { token: string; decoded: DecodedIdToken; role: ServerUserRole } | { status: number; error: string }
+> {
+  const authResult = await verifyBearerUser(req);
+  if ('error' in authResult) {
+    return authResult;
+  }
+  if (authResult.role !== 'admin') {
+    return {
+      status: 403,
+      error:
+        authResult.role === 'evaluator'
+          ? 'Evaluator Demo Account cannot create administrators, delete customer data, or modify security settings.'
+          : 'Primary administrator authorization required.',
+    };
+  }
+  return authResult;
 }
 
 type FirestoreFieldValue =
@@ -251,11 +333,82 @@ export function calculateAuthoritativeQuoteTotals(params: {
 
 async function startServer() {
   const app = express();
+  app.use(compression());
   app.use(express.json({ limit: '1mb' }));
 
   // Public Catalogue API
   app.get('/api/catalogue', (_req, res) => {
     res.json({ products: CATALOGUE });
+  });
+
+  // Server-Verified Session Role & Capabilities (No secrets/credentials exposed)
+  app.get('/api/auth/session-role', async (req, res) => {
+    const authResult = await verifyBearerUser(req, { allowUnverifiedCustomer: true });
+    if ('error' in authResult) {
+      res.status(authResult.status).json({ error: authResult.error });
+      return;
+    }
+
+    const { decoded, role } = authResult;
+    const isAdmin = role === 'admin';
+    const isEvaluator = role === 'evaluator';
+
+    res.json({
+      uid: decoded.uid,
+      email: decoded.email ?? null,
+      emailVerified: Boolean(decoded.email_verified),
+      role,
+      isAdmin,
+      isEvaluator,
+      capabilities: {
+        canViewAdminOverview: isAdmin || isEvaluator,
+        canManageCatalogue: isAdmin || isEvaluator,
+        canDeleteCatalogue: isAdmin,
+        canManageOrders: isAdmin || isEvaluator,
+        canManageQuotes: isAdmin || isEvaluator,
+        canViewEnquiries: isAdmin || isEvaluator,
+        canViewHampers: isAdmin || isEvaluator,
+        canDeleteCustomerData: isAdmin,
+        canManageAdmins: isAdmin,
+        canModifySecuritySettings: isAdmin,
+      },
+    });
+  });
+
+  // Restricted Primary-Admin-Only Endpoints (Explicitly block Evaluator & Customer roles)
+  app.post('/api/admin/admins', async (req, res) => {
+    const authResult = await verifyPrimaryAdmin(req);
+    if ('error' in authResult) {
+      res.status(authResult.status).json({ error: authResult.error });
+      return;
+    }
+    res.status(501).json({
+      error:
+        'Administrator registry updates are managed directly by primary admins through verified Firestore rules and Firebase Console.',
+    });
+  });
+
+  app.delete('/api/admin/customer-data/:collection/:id', async (req, res) => {
+    const authResult = await verifyPrimaryAdmin(req);
+    if ('error' in authResult) {
+      res.status(authResult.status).json({ error: authResult.error });
+      return;
+    }
+    res.status(501).json({
+      error:
+        'Customer data deletion is restricted strictly to primary administrators via Firestore client rules.',
+    });
+  });
+
+  app.patch('/api/admin/security-settings', async (req, res) => {
+    const authResult = await verifyPrimaryAdmin(req);
+    if ('error' in authResult) {
+      res.status(authResult.status).json({ error: authResult.error });
+      return;
+    }
+    res.status(501).json({
+      error: 'Security rules and project settings can only be modified by the primary project owner.',
+    });
   });
 
   // Deterministic Weighted Attribute & Budget Recommendation Endpoint
@@ -552,8 +705,15 @@ Return a JSON object with:
     const box = HAMPER_BOX_OPTIONS.find((b) => b.id === boxId) ?? HAMPER_BOX_OPTIONS[0];
     const batchQty = Math.max(20, Math.min(100000, Math.floor(Number(body.batchQty) || 50)));
     const itemsSum = validatedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
-    const perHamper = box.price + itemsSum;
-    const total = perHamper * batchQty;
+    const basePerHamper = box.price + itemsSum;
+    let discountRate = 0;
+    if (batchQty >= 300) discountRate = 0.15;
+    else if (batchQty >= 150) discountRate = 0.1;
+    else if (batchQty >= 50) discountRate = 0.05;
+    const grossTotal = basePerHamper * batchQty;
+    const discountAmount = Math.round(grossTotal * discountRate);
+    const total = grossTotal - discountAmount;
+    const perHamper = Math.round(total / batchQty);
 
     const hamperId = sanitizeEntityId(`HMP-2026-${Math.floor(100 + Math.random() * 899)}`, 'HMP');
     const quoteRef = sanitizeEntityId(`QT-2026-${Math.floor(4820 + Math.random() * 5000)}`, 'QT');
@@ -624,6 +784,103 @@ Return a JSON object with:
     }
   });
 
+  // Authoritative Server-Side Bulk Order Submission (Requires verified Firebase Bearer token)
+  app.post('/api/orders', async (req, res) => {
+    const authResult = await verifyBearerUser(req);
+    if ('error' in authResult) {
+      res.status(authResult.status).json({ error: authResult.error });
+      return;
+    }
+
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const rawLines = Array.isArray(body.lines) ? body.lines : [];
+    const city = clampStr(body.city, 80, 'Bengaluru');
+    const quoteRef = clampStr(body.quoteRef, 64, 'Direct Request');
+    const client = clampStr(
+      body.client,
+      140,
+      clampStr(authResult.decoded.name, 140, 'Corporate Client'),
+    );
+
+    let itemsSummary = clampStr(body.items, 600);
+    let computedTotal = Math.max(0, Number(body.total) || 0);
+
+    if (rawLines.length > 0) {
+      const lineSummaries: string[] = [];
+      let authoritativeSum = 0;
+
+      for (const rawLine of rawLines.slice(0, 30)) {
+        if (!rawLine || typeof rawLine !== 'object') continue;
+        const lineId = clampStr((rawLine as { id?: unknown }).id, 64);
+        const requestedQty = Math.floor(Number((rawLine as { qty?: unknown }).qty));
+        if (!lineId || !Number.isFinite(requestedQty) || requestedQty < 1 || requestedQty > 100000) {
+          res.status(400).json({ error: 'Invalid product line or quantity in bulk order request.' });
+          return;
+        }
+        const product = await fetchAuthoritativeProduct(lineId, authResult.token);
+        if (!product) {
+          res.status(404).json({ error: `Product '${lineId}' was not found in the catalogue.` });
+          return;
+        }
+        if (!product.inStock) {
+          res.status(400).json({ error: `${product.name} is currently out of stock.` });
+          return;
+        }
+        if (requestedQty < product.moq) {
+          res.status(400).json({
+            error: `Minimum order quantity for ${product.name} is ${product.moq} units.`,
+          });
+          return;
+        }
+        authoritativeSum += product.price * requestedQty;
+        lineSummaries.push(`${product.name} (${requestedQty} units)`);
+      }
+
+      if (lineSummaries.length === 0) {
+        res.status(400).json({ error: 'Please select at least one valid product for your bulk order.' });
+        return;
+      }
+
+      itemsSummary = clampStr(lineSummaries.join(', '), 600);
+      computedTotal = authoritativeSum;
+    } else if (!itemsSummary) {
+      res.status(400).json({ error: 'Please select at least one product for your bulk order.' });
+      return;
+    }
+
+    const orderId = sanitizeEntityId(`ORD-2026-${Math.floor(1050 + Math.random() * 8900)}`, 'ORD');
+    const dateStr = formatShortDate(new Date());
+    const orderRecord = {
+      id: orderId,
+      ownerUid: authResult.decoded.uid,
+      quoteRef,
+      client,
+      city,
+      items: itemsSummary,
+      quoteApproved: false,
+      total: Math.min(100000000, Math.max(0, Math.round(computedTotal))),
+      status: 'Submitted' as const,
+      date: dateStr,
+    };
+
+    try {
+      await commitFirestoreCreateBatch(authResult.token, [
+        {
+          collection: 'orders',
+          docId: orderId,
+          data: orderRecord,
+          timestampFields: ['createdAt', 'updatedAt'],
+        },
+      ]);
+      res.status(201).json({ order: orderRecord });
+    } catch (err) {
+      console.error('Bulk order persistence failed:', err);
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Unable to save bulk order in Firestore.',
+      });
+    }
+  });
+
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     app.use('/images', express.static(path.join(__dirname, 'public', 'images'), { maxAge: '7d' }));
@@ -634,6 +891,14 @@ Return a JSON object with:
     app.use(vite.middlewares);
   } else {
     const distDir = path.join(__dirname, 'dist');
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      }),
+    );
+    app.use('/src/assets', express.static(path.join(distDir, 'src', 'assets'), { maxAge: '7d' }));
     app.use('/images', express.static(path.join(distDir, 'images'), { maxAge: '7d' }));
     app.use(
       express.static(distDir, {
@@ -650,6 +915,8 @@ Return a JSON object with:
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
+
+  await ensureEvaluatorDemoAccount();
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {

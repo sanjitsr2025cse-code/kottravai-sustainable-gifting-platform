@@ -122,8 +122,8 @@ export function AboutPage() {
           <div className="lg:col-span-7 rounded-sm overflow-hidden bg-surface-container">
             <div className="aspect-[4/3] overflow-hidden">
               <SafeImage
-                src={STITCH_IMAGES.heroTileCraft}
-                alt="Artisan hands shaping clay on a pottery wheel"
+                src={STITCH_IMAGES.palmFiberTote}
+                alt="Hand-braided banana bark and palmyra palm woven tote bag crafted by Tamil Nadu artisans"
                 loading="lazy"
                 className="w-full h-full object-cover"
               />
@@ -132,9 +132,9 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* SOCIAL CHANNELS & PLATFORM CREDIT */}
+      {/* SOCIAL CHANNELS */}
       <section className="bg-surface-container-low border-t border-outline-variant py-section-md">
-        <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+        <div className="max-w-[1360px] mx-auto px-gutter-md md:px-page-margin">
           <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-sm uppercase text-on-surface-variant">
@@ -158,31 +158,6 @@ export function AboutPage() {
                 </a>
               ))}
             </nav>
-          </div>
-
-          <div className="pt-gutter-lg border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm text-body-sm font-body text-on-surface-variant">
-            <span>
-              Platform developed by <strong className="font-medium text-on-surface">Sanjit SR</strong>
-            </span>
-            <div className="flex items-center gap-gutter-md">
-              <a
-                href="https://www.linkedin.com/in/sanjitsr2025cse"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-on-surface hover:text-primary hover:underline underline-offset-4 transition-colors"
-              >
-                LinkedIn
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="https://github.com/sanjitsr2025cse-code"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-on-surface hover:text-primary hover:underline underline-offset-4 transition-colors"
-              >
-                GitHub
-              </a>
-            </div>
           </div>
         </div>
       </section>

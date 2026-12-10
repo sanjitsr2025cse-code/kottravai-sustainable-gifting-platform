@@ -12,9 +12,10 @@ export function SafeImage({
   src,
   alt,
   className = 'w-full h-full object-cover',
-  loading = 'eager',
+  loading,
   fetchPriority = 'auto',
 }: SafeImageProps) {
+  const resolvedLoading = loading ?? (fetchPriority === 'high' ? 'eager' : 'lazy');
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -62,7 +63,7 @@ export function SafeImage({
         ref={imgRef}
         src={src}
         alt={alt}
-        loading={loading}
+        loading={resolvedLoading}
         fetchPriority={fetchPriority}
         decoding="async"
         referrerPolicy="no-referrer"

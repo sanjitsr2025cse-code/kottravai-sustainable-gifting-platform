@@ -34,6 +34,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -46,6 +48,8 @@ import {
   type ContactMessage,
   type CustomHamperRecord,
   type OrderStatus,
+  type Product,
+  type ProductCategory,
   type QuotationRecord,
   type UserProfileRecord,
   type UserRole,
@@ -56,11 +60,16 @@ import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   clampStr,
   db,
+  EVALUATOR_DEMO_EMAIL,
   googleProvider,
   handleFirestoreError,
   OperationType,
   sanitizeId,
 } from '../firebase';
+
+export interface LiveProduct extends Product {
+  inStock: boolean;
+}
 
 export interface QuotePrefill {
   productId?: string;
@@ -68,6 +77,14 @@ export interface QuotePrefill {
   qty?: number;
   occasion?: string;
   customLabel?: string;
+  cartItems?: { id: string; name: string; price: number; qty: number }[];
+}
+
+export interface BulkOrderPrefill {
+  quoteRef?: string;
+  lines: { id: string; qty: number }[];
+  client?: string;
+  city?: string;
 }
 
 export interface SubmitQuoteInput {
@@ -102,6 +119,15 @@ export interface SubmitContactInput {
   message: string;
 }
 
+export type AuthModalTab = 'login' | 'signup';
+
+export interface OpenAuthModalOptions {
+  tab?: AuthModalTab;
+  reason?: string | null;
+  redirectTo?: string | null;
+  onAuthenticated?: (signedInUser: User) => void | Promise<void>;
+}
+
 interface StoreContextValue {
   route: string;
   navigate: (to: string) => void;
@@ -110,9 +136,19 @@ interface StoreContextValue {
   userProfile: UserProfileRecord | null;
   role: UserRole | null;
   isAdmin: boolean;
+  isEvaluator: boolean;
+  canAccessAdminDashboard: boolean;
   authBusy: boolean;
   authError: string | null;
   clearAuthError: () => void;
+  authModalOpen: boolean;
+  authModalTab: AuthModalTab;
+  setAuthModalTab: (tab: AuthModalTab) => void;
+  authModalReason: string | null;
+  authModalRedirectTo: string | null;
+  openAuthModal: (options?: OpenAuthModalOptions) => void;
+  closeAuthModal: (markDismissed?: boolean) => void;
+  completeAuthModalSuccess: (signedInUser: User) => Promise<void>;
   registerCustomer: (params: {
     name: string;
     email: string;
@@ -121,7 +157,7 @@ interface StoreContextValue {
   loginWithEmail: (params: {
     email: string;
     password: string;
-  }) => Promise<{ user: User; isAdmin: boolean }>;
+  }) => Promise<{ user: User; isAdmin: boolean; isEvaluator: boolean; role: UserRole }>;
   signInWithGoogle: () => Promise<User | null>;
   sendVerificationEmail: () => Promise<void>;
   refreshCurrentUser: () => Promise<User | null>;
@@ -146,9 +182,11 @@ interface StoreContextValue {
   hampers: CustomHamperRecord[];
   contacts: ContactMessage[];
   catalogueProducts: CatalogueProductRecord[];
+  liveCatalogue: LiveProduct[];
   refreshOrders: () => Promise<void>;
   submitBulkOrder: (payload: {
     productId?: string;
+    lines?: { id: string; qty: number }[];
     items: string;
     total: number;
     city: string;
@@ -169,6 +207,8 @@ interface StoreContextValue {
   deleteCatalogueProduct: (id: string) => Promise<void>;
   quotePrefill: QuotePrefill | null;
   setQuotePrefill: (prefill: QuotePrefill | null) => void;
+  bulkOrderPrefill: BulkOrderPrefill | null;
+  setBulkOrderPrefill: (prefill: BulkOrderPrefill | null) => void;
   shopCategoryFilter: string;
   setShopCategoryFilter: (cat: string) => void;
   shopSearchQuery: string;
@@ -179,35 +219,45 @@ interface StoreContextValue {
   ) => void;
 }
 
-const DEFAULT_CART: CartItem[] = [
-  {
-    id: 'kulhad-set',
-    name: 'Terracotta Chai Kulhad Set',
-    category: 'Home & Living',
-    price: 1250,
-    qty: 25,
-    moq: 25,
-    img: STITCH_IMAGES.catHomeLiving,
-  },
-  {
-    id: 'wellness-box',
-    name: 'Mindful Wellness Box',
-    category: 'Wellness',
-    price: 1490,
-    qty: 50,
-    moq: 25,
-    img: STITCH_IMAGES.catWellness,
-  },
-  {
-    id: 'runner-set',
-    name: 'Handloom Table Runner Set',
-    category: 'Textiles',
-    price: 1850,
-    qty: 20,
-    moq: 20,
-    img: STITCH_IMAGES.catTextiles,
-  },
-];
+const CATEGORY_FALLBACK_IMAGE: Record<ProductCategory, string> = {
+  'Home & Living': STITCH_IMAGES.catHomeLiving,
+  Textiles: STITCH_IMAGES.catTextiles,
+  Wellness: STITCH_IMAGES.catWellness,
+  'Eco Essentials': STITCH_IMAGES.catEcoEssentials,
+  'Corporate Gifts': STITCH_IMAGES.catCorporateGifts,
+};
+
+function normalizeCategory(raw: string): ProductCategory {
+  if (
+    raw === 'Home & Living' ||
+    raw === 'Textiles' ||
+    raw === 'Wellness' ||
+    raw === 'Eco Essentials' ||
+    raw === 'Corporate Gifts'
+  ) {
+    return raw;
+  }
+  return 'Corporate Gifts';
+}
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Kottravai — Sustainable B2B Corporate Gifting & Handcrafted Collections',
+  '/shop': 'Shop Catalogue — Kottravai Sustainable Corporate Gifting',
+  '/recommendations': 'AI Gift Finder — Kottravai Sustainable Corporate Gifting',
+  '/create-hamper': 'Custom Hamper Builder — Kottravai',
+  '/quote': 'Request Corporate Quotation — Kottravai',
+  '/orders': 'Bulk Orders & Tracking — Kottravai',
+  '/cart': 'Selected Gifts Bag — Kottravai',
+  '/about': 'Our Craft & Impact — Kottravai',
+  '/sustainability': 'Material Sustainability Standards — Kottravai',
+  '/contact': 'Contact Corporate Concierge — Kottravai',
+  '/login': 'Sign In — Kottravai Corporate Gifting',
+  '/register': 'Create Corporate Account — Kottravai',
+  '/forgot-password': 'Reset Password — Kottravai',
+  '/dashboard': 'Customer Dashboard — Kottravai',
+  '/admin': 'Operations Dashboard — Kottravai',
+  '/admin/login': 'Operations Sign In — Kottravai',
+};
 
 const DEFAULT_CATALOGUE_PRODUCTS: CatalogueProductRecord[] = CATALOGUE.map((p) => ({
   id: p.id,
@@ -223,6 +273,59 @@ const DEFAULT_CATALOGUE_PRODUCTS: CatalogueProductRecord[] = CATALOGUE.map((p) =
 }));
 
 const CART_STORAGE_KEY = 'kottravai_cart_v1';
+const AUTH_MODAL_SESSION_DISMISS_KEY = 'kottravai_auth_modal_dismissed_session_v1';
+const AUTH_MODAL_COOLDOWN_UNTIL_KEY = 'kottravai_auth_modal_cooldown_until_v1';
+const AUTH_PENDING_REDIRECT_KEY = 'kottravai_auth_pending_redirect_v1';
+const AUTH_POPUP_DELAY_MS = 25000;
+const AUTH_POPUP_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+function isExcludedAuthPopupRoute(path: string): boolean {
+  const clean = (path || '/').replace(/\/+$/, '') || '/';
+  return (
+    clean === '/admin' ||
+    clean === '/admin/login' ||
+    clean === '/login' ||
+    clean === '/register' ||
+    clean === '/forgot-password'
+  );
+}
+
+function readSessionFlag(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionFlag(key: string, value: string | null) {
+  try {
+    if (value === null) {
+      window.sessionStorage.removeItem(key);
+    } else {
+      window.sessionStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+function readCooldownUntil(): number {
+  try {
+    const raw = window.localStorage.getItem(AUTH_MODAL_COOLDOWN_UNTIL_KEY);
+    return raw ? Number(raw) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeCooldownUntil(timestampMs: number) {
+  try {
+    window.localStorage.setItem(AUTH_MODAL_COOLDOWN_UNTIL_KEY, String(timestampMs));
+  } catch {
+    // Ignore storage issues
+  }
+}
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
@@ -258,9 +361,37 @@ function formatAuthErrorMessage(err: unknown, fallback: string): string {
       ? String((err as { code?: unknown }).code)
       : '';
 
+  if (code === 'auth/email-already-in-use') {
+    return 'An account with this email already exists. Please sign in or reset your password.';
+  }
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    return 'Invalid email or password. Please check your credentials and try again.';
+  }
+  if (code === 'auth/weak-password') {
+    return 'Password is too weak. Use at least 6 characters with letters and numbers.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Please enter a valid corporate email address.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many attempts detected. Please wait a few minutes and try again.';
+  }
+  if (code === 'auth/requires-recent-login') {
+    return 'Please sign out and sign back in before completing this action.';
+  }
+  if (code === 'auth/user-disabled') {
+    return 'This account has been disabled. Please contact support for assistance.';
+  }
   if (code === 'auth/unauthorized-domain') {
     const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-    return `Google Sign-In is blocked for "${host}". Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+    console.warn(
+      `[Kottravai Auth] Google Sign-In is blocked for "${host}". Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`,
+    );
+    return 'Google Sign-In is not yet enabled for this web address. Please sign in with your email and password.';
   }
   if (code === 'auth/popup-closed-by-user') {
     return 'Google sign-in popup was closed before finishing. Please try again.';
@@ -272,47 +403,96 @@ function formatAuthErrorMessage(err: unknown, fallback: string): string {
     return 'Browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
   }
   if (code === 'auth/operation-not-allowed') {
-    return 'Google Sign-In is not enabled in Firebase Authentication providers.';
+    return 'This sign-in method is not currently enabled.';
   }
   if (code === 'auth/network-request-failed') {
-    return 'Network error while connecting to Google authentication. Check your connection and retry.';
+    return 'Network error while connecting to authentication. Check your connection and retry.';
   }
 
   return err instanceof Error ? err.message : fallback;
 }
 
-async function resolveAdminStatus(nextUser: User): Promise<boolean> {
-  if (!nextUser.emailVerified) return false;
+async function resolveUserRole(
+  nextUser: User,
+): Promise<{ isAdmin: boolean; isEvaluator: boolean; role: UserRole }> {
   let hasAdminClaim = false;
+  let hasEvaluatorClaim = false;
+  let idToken = '';
+
   try {
     const tokenResult = await nextUser.getIdTokenResult();
+    idToken = tokenResult.token;
     hasAdminClaim = tokenResult.claims?.admin === true;
+    hasEvaluatorClaim = tokenResult.claims?.role === 'evaluator';
   } catch {
     hasAdminClaim = false;
+    hasEvaluatorClaim = false;
+  }
+
+  let serverRole: UserRole | null = null;
+  if (idToken) {
+    try {
+      const res = await fetch('/api/auth/session-role', {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { role?: UserRole };
+        if (data.role === 'admin' || data.role === 'evaluator' || data.role === 'customer') {
+          serverRole = data.role;
+        }
+      }
+    } catch {
+      serverRole = null;
+    }
   }
 
   let hasAdminDoc = false;
-  try {
-    const adminSnap = await getDoc(doc(db, 'admins', nextUser.uid));
-    hasAdminDoc = adminSnap.exists();
-  } catch {
-    hasAdminDoc = false;
+  if (nextUser.emailVerified) {
+    try {
+      const adminSnap = await getDoc(doc(db, 'admins', nextUser.uid));
+      hasAdminDoc = adminSnap.exists();
+    } catch {
+      hasAdminDoc = false;
+    }
   }
 
-  const isBootstrappedEmail = nextUser.email === BOOTSTRAPPED_ADMIN_EMAIL;
-  return hasAdminClaim || hasAdminDoc || isBootstrappedEmail;
+  let hasEvaluatorDoc = false;
+  try {
+    const evalSnap = await getDoc(doc(db, 'evaluators', nextUser.uid));
+    hasEvaluatorDoc = evalSnap.exists();
+  } catch {
+    hasEvaluatorDoc = false;
+  }
+
+  const normalizedEmail = (nextUser.email ?? '').toLowerCase();
+  const isBootstrappedEmail = normalizedEmail === BOOTSTRAPPED_ADMIN_EMAIL;
+  const isEvaluatorEmail = normalizedEmail === EVALUATOR_DEMO_EMAIL;
+
+  const isAdmin =
+    Boolean(nextUser.emailVerified) &&
+    (hasAdminClaim || hasAdminDoc || isBootstrappedEmail || serverRole === 'admin');
+  const isEvaluator =
+    !isAdmin &&
+    (hasEvaluatorClaim || hasEvaluatorDoc || isEvaluatorEmail || serverRole === 'evaluator');
+
+  const role: UserRole = isAdmin ? 'admin' : isEvaluator ? 'evaluator' : 'customer';
+  return { isAdmin, isEvaluator, role };
 }
 
-async function ensureCustomerProfileDoc(nextUser: User): Promise<UserProfileRecord | null> {
+async function ensureUserProfileDoc(
+  nextUser: User,
+  resolvedRole: UserRole,
+): Promise<UserProfileRecord | null> {
   if (!nextUser.email) return null;
   const userRef = doc(db, 'users', nextUser.uid);
   const safeName = clampStr(
     nextUser.displayName,
     BLUEPRINT_LIMITS.maxNameLen,
-    nextUser.email.split('@')[0] || 'Customer',
+    resolvedRole === 'evaluator' ? 'Evaluator Demo' : nextUser.email.split('@')[0] || 'Customer',
   );
   const safeEmail = clampStr(nextUser.email, BLUEPRINT_LIMITS.maxEmailLen);
   const safePhoto = clampStr(nextUser.photoURL, 500);
+  const creatableRole: UserRole = resolvedRole === 'evaluator' ? 'evaluator' : 'customer';
 
   try {
     const snap = await getDoc(userRef);
@@ -321,7 +501,7 @@ async function ensureCustomerProfileDoc(nextUser: User): Promise<UserProfileReco
         uid: nextUser.uid,
         displayName: safeName,
         email: safeEmail,
-        role: 'customer' as const,
+        role: creatableRole,
         ...(safePhoto ? { photoURL: safePhoto } : {}),
       };
       await setDoc(userRef, {
@@ -332,23 +512,25 @@ async function ensureCustomerProfileDoc(nextUser: User): Promise<UserProfileReco
       return profilePayload;
     }
     const data = snap.data();
+    const storedRole =
+      data.role === 'admin' ? 'admin' : data.role === 'evaluator' ? 'evaluator' : 'customer';
     return {
       uid: String(data.uid || nextUser.uid),
       displayName: String(data.displayName || safeName),
       email: String(data.email || safeEmail),
-      role: (data.role as UserRole) === 'admin' ? 'admin' : 'customer',
+      role: resolvedRole === 'admin' ? 'admin' : resolvedRole === 'evaluator' ? 'evaluator' : storedRole,
       companyName: typeof data.companyName === 'string' ? data.companyName : undefined,
       city: typeof data.city === 'string' ? data.city : undefined,
       phone: typeof data.phone === 'string' ? data.phone : undefined,
       photoURL: typeof data.photoURL === 'string' ? data.photoURL : undefined,
     };
   } catch (err) {
-    console.warn('Customer profile sync skipped:', err);
+    console.warn('User profile sync skipped:', err);
     return {
       uid: nextUser.uid,
       displayName: safeName,
       email: safeEmail,
-      role: 'customer',
+      role: resolvedRole,
     };
   }
 }
@@ -360,8 +542,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [userProfile, setUserProfile] = useState<UserProfileRecord | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isEvaluator, setIsEvaluator] = useState<boolean>(false);
   const [authBusy, setAuthBusy] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [authModalTab, setAuthModalTab] = useState<AuthModalTab>('login');
+  const [authModalReason, setAuthModalReason] = useState<string | null>(null);
+  const [authModalRedirectTo, setAuthModalRedirectTo] = useState<string | null>(null);
+
+  const pendingAuthActionRef = useRef<((signedInUser: User) => void | Promise<void>) | null>(null);
+  const websiteEnteredAtRef = useRef<number>(Date.now());
+  const autoPopupShownThisSessionRef = useRef<boolean>(false);
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
@@ -371,9 +562,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {
-      // Fallback to default cart
+      // Ignore storage read issues
     }
-    return DEFAULT_CART;
+    return [];
   });
 
   const [orders, setOrders] = useState<BulkOrderRecord[]>([]);
@@ -386,11 +577,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     useState<CatalogueProductRecord[]>(DEFAULT_CATALOGUE_PRODUCTS);
 
   const [quotePrefill, setQuotePrefill] = useState<QuotePrefill | null>(null);
+  const [bulkOrderPrefill, setBulkOrderPrefill] = useState<BulkOrderPrefill | null>(null);
   const [shopCategoryFilter, setShopCategoryFilter] = useState<string>('All');
   const [shopSearchQuery, setShopSearchQuery] = useState<string>('');
   const [hamperInitialItems, setHamperInitialItems] = useState<
     { id: string; name: string; price: number; qty: number }[] | null
   >(null);
+
+  useEffect(() => {
+    const cleanPath = (route || '/').replace(/\/+$/, '') || '/';
+    if (cleanPath.startsWith('/product/')) {
+      const pid = cleanPath.replace('/product/', '');
+      const prod = CATALOGUE.find((p) => p.id === pid);
+      document.title = prod
+        ? `${prod.name} — Kottravai Sustainable Gifting`
+        : 'Product Details — Kottravai';
+      return;
+    }
+    document.title =
+      ROUTE_TITLES[cleanPath] || 'Kottravai — Sustainable B2B Corporate Gifting';
+  }, [route]);
 
   useEffect(() => {
     try {
@@ -412,6 +618,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setUser(nextUser);
     if (!nextUser) {
       setIsAdmin(false);
+      setIsEvaluator(false);
       setUserProfile(null);
       setOrders([]);
       setQuotes([]);
@@ -423,14 +630,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const adminFlag = await resolveAdminStatus(nextUser);
-    setIsAdmin(adminFlag);
+    const roleInfo = await resolveUserRole(nextUser);
+    setIsAdmin(roleInfo.isAdmin);
+    setIsEvaluator(roleInfo.isEvaluator);
 
-    const profile = await ensureCustomerProfileDoc(nextUser);
+    const profile = await ensureUserProfileDoc(nextUser, roleInfo.role);
     if (profile) {
       setUserProfile({
         ...profile,
-        role: adminFlag ? 'admin' : 'customer',
+        role: roleInfo.role,
       });
     }
 
@@ -453,9 +661,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void getRedirectResult(auth)
-      .then((result) => {
+      .then(async (result) => {
         if (result?.user) {
-          void syncUserSession(result.user);
+          await syncUserSession(result.user);
+          const savedRedirect = readSessionFlag(AUTH_PENDING_REDIRECT_KEY);
+          if (savedRedirect) {
+            writeSessionFlag(AUTH_PENDING_REDIRECT_KEY, null);
+            window.history.pushState({}, '', savedRedirect);
+            setRoute(savedRedirect.split('#')[0] || '/');
+          }
         }
       })
       .catch((err) => {
@@ -476,9 +690,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const isOperationsUser = isAdmin || isEvaluator;
     setOrdersLoading(true);
     const ordersRef = collection(db, 'orders');
-    const ordersQuery = isAdmin
+    const ordersQuery = isOperationsUser
       ? query(ordersRef, orderBy('createdAt', 'desc'), limit(100))
       : query(ordersRef, where('ownerUid', '==', user.uid), limit(50));
 
@@ -514,9 +729,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
 
     return unsubscribe;
-  }, [authReady, user, isAdmin]);
+  }, [authReady, user, isAdmin, isEvaluator]);
 
-  // Quotes real-time listener (ownerUid scoped for customers, all for verified admins)
+  // Quotes real-time listener (ownerUid scoped for customers, all for verified admins & evaluators)
   useEffect(() => {
     if (!authReady || !user) {
       setQuotes([]);
@@ -524,9 +739,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const isOperationsUser = isAdmin || isEvaluator;
     setQuotesLoading(true);
     const quotesRef = collection(db, 'quotes');
-    const quotesQuery = isAdmin
+    const quotesQuery = isOperationsUser
       ? query(quotesRef, orderBy('createdAt', 'desc'), limit(100))
       : query(quotesRef, where('ownerUid', '==', user.uid), limit(50));
 
@@ -580,9 +796,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
 
     return unsubscribe;
-  }, [authReady, user, isAdmin]);
+  }, [authReady, user, isAdmin, isEvaluator]);
 
-  // Hampers, Catalogue Products & Admin Enquiries one-time bounded fetch on auth change
+  // Unconditional live catalogue sync from Firestore for all visitors
+  useEffect(() => {
+    getDocs(query(collection(db, 'products'), limit(150)))
+      .then((snap) => {
+        if (!snap.empty) {
+          const byId = new Map<string, CatalogueProductRecord>(
+            DEFAULT_CATALOGUE_PRODUCTS.map((p) => [p.id, p]),
+          );
+          for (const d of snap.docs) {
+            const data = d.data();
+            const item: CatalogueProductRecord = {
+              id: String(data.id || d.id),
+              sku: String(data.sku || ''),
+              name: String(data.name || ''),
+              category: String(data.category || ''),
+              price: Number(data.price) || 0,
+              moq: Number(data.moq) || 20,
+              inStock: data.inStock !== false,
+              shortDesc: typeof data.shortDesc === 'string' ? data.shortDesc : undefined,
+              materials: typeof data.materials === 'string' ? data.materials : undefined,
+              leadTime: typeof data.leadTime === 'string' ? data.leadTime : undefined,
+            };
+            byId.set(item.id, item);
+          }
+          setCatalogueProducts(Array.from(byId.values()));
+        }
+      })
+      .catch((err) => {
+        console.warn('Live catalogue sync fell back to defaults:', err);
+      });
+  }, []);
+
+  // Hampers & Admin/Evaluator Enquiries one-time bounded fetch on auth change
   useEffect(() => {
     if (!authReady || !user) {
       setHampers([]);
@@ -590,7 +838,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const hampersQ = isAdmin
+    const isOperationsUser = isAdmin || isEvaluator;
+    const hampersQ = isOperationsUser
       ? query(collection(db, 'hampers'), orderBy('createdAt', 'desc'), limit(100))
       : query(collection(db, 'hampers'), where('ownerUid', '==', user.uid), limit(50));
 
@@ -627,34 +876,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
       .catch((err) => handleFirestoreError(err, OperationType.LIST, 'hampers'));
 
-    getDocs(query(collection(db, 'products'), limit(150)))
-      .then((snap) => {
-        if (!snap.empty) {
-          const byId = new Map<string, CatalogueProductRecord>(
-            DEFAULT_CATALOGUE_PRODUCTS.map((p) => [p.id, p]),
-          );
-          for (const d of snap.docs) {
-            const data = d.data();
-            const item: CatalogueProductRecord = {
-              id: String(data.id || d.id),
-              sku: String(data.sku || ''),
-              name: String(data.name || ''),
-              category: String(data.category || ''),
-              price: Number(data.price) || 0,
-              moq: Number(data.moq) || 20,
-              inStock: data.inStock !== false,
-              shortDesc: typeof data.shortDesc === 'string' ? data.shortDesc : undefined,
-              materials: typeof data.materials === 'string' ? data.materials : undefined,
-              leadTime: typeof data.leadTime === 'string' ? data.leadTime : undefined,
-            };
-            byId.set(item.id, item);
-          }
-          setCatalogueProducts(Array.from(byId.values()));
-        }
-      })
-      .catch((err) => handleFirestoreError(err, OperationType.LIST, 'products'));
-
-    if (isAdmin) {
+    if (isOperationsUser) {
       getDocs(query(collection(db, 'contacts'), orderBy('createdAt', 'desc'), limit(100)))
         .then((snap) => {
           const list = snap.docs.map((d) => {
@@ -675,12 +897,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } else {
       setContacts([]);
     }
-  }, [authReady, user, isAdmin]);
+  }, [authReady, user, isAdmin, isEvaluator]);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
 
   const registerCustomer = useCallback(
     async ({ name, email, password }: { name: string; email: string; password: string }) => {
+      if (email.trim().toLowerCase() === EVALUATOR_DEMO_EMAIL) {
+        const reservedErr = new Error(
+          'This demo email is reserved for the Kottravai Evaluator account. Please register with your corporate email address.',
+        );
+        setAuthError(reservedErr.message);
+        throw reservedErr;
+      }
       setAuthBusy(true);
       setAuthError(null);
       try {
@@ -702,9 +931,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await syncUserSession(cred.user);
         return cred.user;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Registration failed';
+        const msg = formatAuthErrorMessage(err, 'Unable to create your account. Please try again.');
         setAuthError(msg);
-        throw err;
+        throw new Error(msg);
       } finally {
         setAuthBusy(false);
       }
@@ -719,13 +948,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
         await reload(cred.user);
-        const adminFlag = await resolveAdminStatus(cred.user);
+        const roleInfo = await resolveUserRole(cred.user);
         await syncUserSession(cred.user);
-        return { user: cred.user, isAdmin: adminFlag };
+        return {
+          user: cred.user,
+          isAdmin: roleInfo.isAdmin,
+          isEvaluator: roleInfo.isEvaluator,
+          role: roleInfo.role,
+        };
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Login failed';
+        const msg = formatAuthErrorMessage(err, 'Sign in failed. Please check your credentials.');
         setAuthError(msg);
-        throw err;
+        throw new Error(msg);
       } finally {
         setAuthBusy(false);
       }
@@ -747,6 +981,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           : '';
       if (code === 'auth/popup-blocked') {
         try {
+          if (authModalRedirectTo) {
+            writeSessionFlag(AUTH_PENDING_REDIRECT_KEY, authModalRedirectTo);
+          }
           await signInWithRedirect(auth, googleProvider);
           return null;
         } catch (redirectErr) {
@@ -759,7 +996,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       setAuthBusy(false);
     }
-  }, [syncUserSession]);
+  }, [syncUserSession, authModalRedirectTo]);
 
   const sendVerificationEmail = useCallback(async () => {
     if (!auth.currentUser) {
@@ -782,9 +1019,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       await sendPasswordResetEmail(auth, email.trim());
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to send password reset email';
+      const msg = formatAuthErrorMessage(err, 'Unable to send password reset email.');
       setAuthError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setAuthBusy(false);
     }
@@ -854,6 +1091,103 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const openAuthModal = useCallback((options?: OpenAuthModalOptions) => {
+    setAuthError(null);
+    setAuthModalTab(options?.tab ?? 'login');
+    setAuthModalReason(options?.reason ?? null);
+    setAuthModalRedirectTo(options?.redirectTo ?? null);
+    pendingAuthActionRef.current = options?.onAuthenticated ?? null;
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback((markDismissed = true) => {
+    setAuthModalOpen(false);
+    setAuthError(null);
+    setAuthModalReason(null);
+    setAuthModalRedirectTo(null);
+    pendingAuthActionRef.current = null;
+    writeSessionFlag(AUTH_PENDING_REDIRECT_KEY, null);
+
+    if (markDismissed) {
+      autoPopupShownThisSessionRef.current = true;
+      writeSessionFlag(AUTH_MODAL_SESSION_DISMISS_KEY, '1');
+      writeCooldownUntil(Date.now() + AUTH_POPUP_COOLDOWN_MS);
+    }
+  }, []);
+
+  const completeAuthModalSuccess = useCallback(
+    async (signedInUser: User) => {
+      const targetRedirect = authModalRedirectTo;
+      const pendingCallback = pendingAuthActionRef.current;
+
+      setAuthModalOpen(false);
+      setAuthError(null);
+      setAuthModalReason(null);
+      setAuthModalRedirectTo(null);
+      pendingAuthActionRef.current = null;
+      writeSessionFlag(AUTH_PENDING_REDIRECT_KEY, null);
+      autoPopupShownThisSessionRef.current = true;
+
+      if (targetRedirect) {
+        const cleanCurrent = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        const cleanTarget = targetRedirect.split('#')[0].replace(/\/+$/, '') || '/';
+        if (cleanCurrent !== cleanTarget) {
+          navigate(targetRedirect);
+        }
+      }
+
+      if (pendingCallback) {
+        await pendingCallback(signedInUser);
+      }
+    },
+    [authModalRedirectTo, navigate],
+  );
+
+  // Close popup automatically if navigating onto admin/standalone auth routes
+  useEffect(() => {
+    if (authModalOpen && isExcludedAuthPopupRoute(route)) {
+      closeAuthModal(false);
+    }
+  }, [authModalOpen, route, closeAuthModal]);
+
+  // 25-second visitor dwell timer for non-intrusive authentication popup
+  useEffect(() => {
+    if (!authReady || user || authModalOpen || isExcludedAuthPopupRoute(route)) {
+      return;
+    }
+    if (
+      autoPopupShownThisSessionRef.current ||
+      readSessionFlag(AUTH_MODAL_SESSION_DISMISS_KEY) === '1'
+    ) {
+      return;
+    }
+    if (readCooldownUntil() > Date.now()) {
+      return;
+    }
+
+    const elapsed = Date.now() - websiteEnteredAtRef.current;
+    const delayMs = Math.max(0, AUTH_POPUP_DELAY_MS - elapsed);
+
+    const timerId = window.setTimeout(() => {
+      if (
+        autoPopupShownThisSessionRef.current ||
+        readSessionFlag(AUTH_MODAL_SESSION_DISMISS_KEY) === '1' ||
+        readCooldownUntil() > Date.now()
+      ) {
+        return;
+      }
+      autoPopupShownThisSessionRef.current = true;
+      setAuthError(null);
+      setAuthModalTab('signup');
+      setAuthModalReason(null);
+      setAuthModalRedirectTo(null);
+      pendingAuthActionRef.current = null;
+      setAuthModalOpen(true);
+    }, delayMs);
+
+    return () => window.clearTimeout(timerId);
+  }, [authReady, user, authModalOpen, route]);
 
   const persistCartToFirestore = useCallback(async (nextCart: CartItem[]) => {
     const uid = auth.currentUser?.uid;
@@ -930,6 +1264,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const submitBulkOrder = useCallback(
     async (payload: {
       productId?: string;
+      lines?: { id: string; qty: number }[];
       items: string;
       total: number;
       city: string;
@@ -940,40 +1275,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!currentUser) {
         throw new Error('Please sign in to submit a bulk order request.');
       }
-      if (!currentUser.emailVerified) {
+      if (!currentUser.emailVerified && !isEvaluator) {
         throw new Error('Please verify your email address before submitting a bulk order.');
       }
 
-      const orderId = sanitizeId(`ORD-2026-${Math.floor(1050 + Math.random() * 8900)}`, 'ORD');
-      const dateStr = formatShortDate(new Date());
-      const clientFallback = currentUser.displayName || 'Corporate Client';
-      const newOrder: BulkOrderRecord = {
-        id: orderId,
-        ownerUid: currentUser.uid,
-        quoteRef: clampStr(payload.quoteRef, 64, 'Direct Request'),
-        client: clampStr(payload.client, BLUEPRINT_LIMITS.maxCompanyLen, clientFallback),
-        city: clampStr(payload.city, 80, 'Bengaluru'),
-        items: clampStr(payload.items, BLUEPRINT_LIMITS.maxItemsSummaryLen, 'Custom Bulk Order'),
-        quoteApproved: false,
-        total: Math.max(0, Number(payload.total) || 0),
-        status: 'Submitted',
-        date: dateStr,
-      };
+      const idToken = await currentUser.getIdToken(true);
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
 
-      const path = `orders/${orderId}`;
-      try {
-        await setDoc(doc(db, 'orders', orderId), {
-          ...newOrder,
-          ownerUid: currentUser.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
+      const data = (await res.json()) as { order?: BulkOrderRecord; error?: string };
+      if (!res.ok || !data.order) {
+        throw new Error(data.error || 'Unable to submit bulk order request.');
       }
-      return newOrder;
+      return data.order;
     },
-    [],
+    [isEvaluator],
   );
 
   const updateOrder = useCallback(
@@ -982,8 +1304,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       patch: { status?: OrderStatus; quoteApproved?: boolean },
     ): Promise<BulkOrderRecord> => {
       const currentUser = auth.currentUser;
-      if (!currentUser || !isAdmin) {
-        throw new Error('Authorized administrator sign-in is required to update orders.');
+      if (!currentUser || (!isAdmin && !isEvaluator)) {
+        throw new Error('Authorized administrator or evaluator sign-in is required to update orders.');
       }
 
       const target = orders.find((o) => o.id === id);
@@ -1018,7 +1340,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         quoteApproved: nextApproved,
       };
     },
-    [isAdmin, orders],
+    [isAdmin, isEvaluator, orders],
   );
 
   // Server-authoritative quotation request via Express (/api/quotes) + Bearer ID token
@@ -1027,7 +1349,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!currentUser) {
       throw new Error('Please sign in before submitting a quotation request.');
     }
-    if (!currentUser.emailVerified) {
+    if (!currentUser.emailVerified && !isEvaluator) {
       throw new Error('Please verify your email address before submitting a quotation request.');
     }
 
@@ -1046,13 +1368,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       throw new Error(data.error || 'Failed to calculate and submit quotation.');
     }
     return data.quote;
-  }, []);
+  }, [isEvaluator]);
 
   const approveQuote = useCallback(
     async (ref: string, approvedTotal: number): Promise<void> => {
       const currentUser = auth.currentUser;
-      if (!currentUser || !isAdmin) {
-        throw new Error('Authorized administrator sign-in is required to approve quotations.');
+      if (!currentUser || (!isAdmin && !isEvaluator)) {
+        throw new Error(
+          'Authorized administrator or evaluator sign-in is required to approve quotations.',
+        );
       }
 
       const path = `quotes/${ref}`;
@@ -1060,7 +1384,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await updateDoc(doc(db, 'quotes', ref), {
           status: 'Approved',
           approvedTotal: Math.max(0, Number(approvedTotal) || 0),
-          approvedBy: clampStr(currentUser.email, BLUEPRINT_LIMITS.maxEmailLen, BOOTSTRAPPED_ADMIN_EMAIL),
+          approvedBy: clampStr(
+            currentUser.email,
+            BLUEPRINT_LIMITS.maxEmailLen,
+            isEvaluator ? EVALUATOR_DEMO_EMAIL : BOOTSTRAPPED_ADMIN_EMAIL,
+          ),
         });
 
         const matchingOrder = orders.find((o) => o.quoteRef === ref && !o.quoteApproved);
@@ -1075,7 +1403,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         handleFirestoreError(err, OperationType.UPDATE, path);
       }
     },
-    [isAdmin, orders],
+    [isAdmin, isEvaluator, orders],
   );
 
   // Server-authoritative custom hamper request via Express (/api/hampers) + Bearer ID token
@@ -1198,8 +1526,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const seedCatalogueToFirestore = useCallback(async (): Promise<void> => {
-    if (!auth.currentUser || !isAdmin) {
-      throw new Error('Admin privileges required to manage the product catalogue.');
+    if (!auth.currentUser || (!isAdmin && !isEvaluator)) {
+      throw new Error('Admin or evaluator privileges required to manage the product catalogue.');
     }
 
     const batch = writeBatch(db);
@@ -1215,12 +1543,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'products');
     }
-  }, [isAdmin]);
+  }, [isAdmin, isEvaluator]);
 
   const saveCatalogueProduct = useCallback(
     async (product: CatalogueProductRecord): Promise<void> => {
-      if (!auth.currentUser || !isAdmin) {
-        throw new Error('Admin privileges required to modify catalogue products.');
+      if (!auth.currentUser || (!isAdmin && !isEvaluator)) {
+        throw new Error('Admin or evaluator privileges required to modify catalogue products.');
       }
 
       const id = sanitizeId(product.id, 'PROD');
@@ -1251,13 +1579,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         handleFirestoreError(err, OperationType.WRITE, path);
       }
     },
-    [isAdmin],
+    [isAdmin, isEvaluator],
   );
 
   const deleteCatalogueProduct = useCallback(
     async (id: string): Promise<void> => {
       if (!auth.currentUser || !isAdmin) {
-        throw new Error('Admin privileges required to remove catalogue products.');
+        throw new Error(
+          isEvaluator
+            ? 'Evaluator Demo Account cannot delete catalogue products or customer data.'
+            : 'Primary administrator privileges required to remove catalogue products.',
+        );
       }
       const path = `products/${id}`;
       try {
@@ -1267,11 +1599,67 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         handleFirestoreError(err, OperationType.DELETE, path);
       }
     },
-    [isAdmin],
+    [isAdmin, isEvaluator],
   );
 
+  const liveCatalogue = useMemo<LiveProduct[]>(() => {
+    const baseById = new Map<string, Product>(CATALOGUE.map((p) => [p.id, p]));
+    return catalogueProducts.map((rec) => {
+      const base = baseById.get(rec.id);
+      const category = normalizeCategory(rec.category || base?.category || 'Corporate Gifts');
+      const fallbackImg = base?.img || CATEGORY_FALLBACK_IMAGE[category];
+      if (base) {
+        return {
+          ...base,
+          sku: rec.sku || base.sku,
+          name: rec.name || base.name,
+          category,
+          price: Number.isFinite(rec.price) && rec.price > 0 ? rec.price : base.price,
+          moq: Number.isFinite(rec.moq) && rec.moq > 0 ? rec.moq : base.moq,
+          shortDesc: rec.shortDesc || base.shortDesc,
+          materials: rec.materials || base.materials,
+          leadTime: rec.leadTime || base.leadTime,
+          inStock: rec.inStock !== false,
+        };
+      }
+      return {
+        id: rec.id,
+        sku: rec.sku || `SKU-${rec.id.toUpperCase()}`,
+        name: rec.name,
+        category,
+        price: rec.price,
+        moq: rec.moq,
+        img: fallbackImg,
+        gallery: [{ src: fallbackImg, alt: rec.name }],
+        shortDesc:
+          rec.shortDesc ||
+          'Small-batch handcrafted corporate gift curated with our partner artisan clusters.',
+        fullDesc:
+          rec.shortDesc ||
+          'Small-batch handcrafted corporate gift curated with our partner artisan clusters.',
+        materials: rec.materials || 'Handcrafted natural materials',
+        setContents: 'Standard corporate presentation set',
+        dimensions: 'Custom corporate packaging',
+        leadTime: rec.leadTime || '10–14 business days (bulk orders)',
+        care: 'Wipe with dry cloth; store away from moisture',
+        occasions: ['Client Appreciation', 'Employee Onboarding', 'Festive Gifting'],
+        recipients: ['All-Hands Employees', 'Leadership & VIP Clients'],
+        sustainability: ['Handcrafted Natural', 'Plastic-Free'],
+        customization: ['Logo Belly Band', 'Greeting Card', 'Wooden Tag'],
+        inStock: rec.inStock !== false,
+      };
+    });
+  }, [catalogueProducts]);
+
   const totalCartItems = cart.length;
-  const role: UserRole | null = user ? (isAdmin ? 'admin' : 'customer') : null;
+  const canAccessAdminDashboard = isAdmin || isEvaluator;
+  const role: UserRole | null = user
+    ? isAdmin
+      ? 'admin'
+      : isEvaluator
+        ? 'evaluator'
+        : 'customer'
+    : null;
 
   return (
     <StoreContext.Provider
@@ -1283,9 +1671,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         userProfile,
         role,
         isAdmin,
+        isEvaluator,
+        canAccessAdminDashboard,
         authBusy,
         authError,
         clearAuthError,
+        authModalOpen,
+        authModalTab,
+        setAuthModalTab,
+        authModalReason,
+        authModalRedirectTo,
+        openAuthModal,
+        closeAuthModal,
+        completeAuthModalSuccess,
         registerCustomer,
         loginWithEmail,
         signInWithGoogle,
@@ -1307,6 +1705,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         hampers,
         contacts,
         catalogueProducts,
+        liveCatalogue,
         refreshOrders,
         submitBulkOrder,
         updateOrder,
@@ -1320,6 +1719,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         deleteCatalogueProduct,
         quotePrefill,
         setQuotePrefill,
+        bulkOrderPrefill,
+        setBulkOrderPrefill,
         shopCategoryFilter,
         setShopCategoryFilter,
         shopSearchQuery,

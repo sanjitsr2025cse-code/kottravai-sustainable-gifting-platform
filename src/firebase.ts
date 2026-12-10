@@ -20,6 +20,7 @@ export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'sanjit.sr2025cse@sece.ac.in';
+export const EVALUATOR_DEMO_EMAIL = 'evaluator@kottravai.demo';
 
 export const BLUEPRINT_LIMITS = {
   idPattern: /^[a-zA-Z0-9_-]+$/,

@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import type { User } from 'firebase/auth';
 import { useStore } from '../context/StoreContext';
-import { CATALOGUE } from '../data/catalogue';
 
 interface OrderLineSelection {
   id: string;
@@ -11,60 +11,76 @@ interface OrderLineSelection {
   qty: number;
 }
 
-const INITIAL_LINES: OrderLineSelection[] = [
-  {
-    id: CATALOGUE[0].id,
-    name: CATALOGUE[0].name,
-    price: CATALOGUE[0].price,
-    moq: CATALOGUE[0].moq,
-    checked: true,
-    qty: 50,
-  },
-  {
-    id: CATALOGUE[1].id,
-    name: CATALOGUE[1].name,
-    price: CATALOGUE[1].price,
-    moq: CATALOGUE[1].moq,
-    checked: false,
-    qty: 30,
-  },
-  {
-    id: CATALOGUE[2].id,
-    name: CATALOGUE[2].name,
-    price: CATALOGUE[2].price,
-    moq: CATALOGUE[2].moq,
-    checked: true,
-    qty: 40,
-  },
-  {
-    id: CATALOGUE[3].id,
-    name: CATALOGUE[3].name,
-    price: CATALOGUE[3].price,
-    moq: CATALOGUE[3].moq,
-    checked: false,
-    qty: 30,
-  },
-];
-
 export function BulkOrdersPage() {
   const {
     navigate,
     user,
     authReady,
     isAdmin,
+    isEvaluator,
     authBusy,
+    liveCatalogue,
     orders,
     ordersLoading,
     submitBulkOrder,
     seedSampleOrders,
+    openAuthModal,
+    refreshCurrentUser,
+    bulkOrderPrefill,
+    setBulkOrderPrefill,
   } = useStore();
-  const [lines, setLines] = useState<OrderLineSelection[]>(INITIAL_LINES);
+
+  const [lines, setLines] = useState<OrderLineSelection[]>(() =>
+    liveCatalogue.slice(0, 4).map((p, idx) => ({
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      moq: p.moq,
+      checked: idx === 0,
+      qty: Math.max(p.moq, idx === 0 ? 50 : p.moq),
+    })),
+  );
+  const [selectedAddId, setSelectedAddId] = useState<string>('');
   const [quoteRef, setQuoteRef] = useState('');
   const [city, setCity] = useState('Bengaluru');
   const [submitting, setSubmitting] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!bulkOrderPrefill) return;
+    if (bulkOrderPrefill.quoteRef) {
+      setQuoteRef(bulkOrderPrefill.quoteRef);
+    }
+    if (bulkOrderPrefill.city) {
+      setCity(bulkOrderPrefill.city);
+    }
+    if (bulkOrderPrefill.lines.length > 0) {
+      const nextLines: OrderLineSelection[] = [];
+      for (const item of bulkOrderPrefill.lines) {
+        const prod = liveCatalogue.find((p) => p.id === item.id);
+        if (prod) {
+          nextLines.push({
+            id: prod.id,
+            name: prod.name,
+            price: prod.price,
+            moq: prod.moq,
+            checked: true,
+            qty: Math.max(prod.moq, item.qty),
+          });
+        }
+      }
+      if (nextLines.length > 0) {
+        setLines(nextLines);
+      }
+    }
+    setBulkOrderPrefill(null);
+  }, [bulkOrderPrefill, setBulkOrderPrefill, liveCatalogue]);
+
+  const availableToAdd = liveCatalogue.filter(
+    (p) => p.inStock && !lines.some((l) => l.id === p.id),
+  );
 
   const estimatedTotal = lines.reduce(
     (sum, line) => (line.checked ? sum + line.price * (line.qty || 0) : sum),
@@ -79,6 +95,58 @@ export function BulkOrdersPage() {
     setLines((prev) => prev.map((l) => (l.id === id ? { ...l, qty: nextQty } : l)));
   };
 
+  const clampLineQty = (id: string, minMoq: number) => {
+    setLines((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, qty: Math.max(minMoq, l.qty || minMoq) } : l)),
+    );
+  };
+
+  const handleAddProductLine = () => {
+    const targetId = selectedAddId || availableToAdd[0]?.id;
+    const prod = liveCatalogue.find((p) => p.id === targetId);
+    if (!prod) return;
+    setLines((prev) => [
+      ...prev,
+      {
+        id: prod.id,
+        name: prod.name,
+        price: prod.price,
+        moq: prod.moq,
+        checked: true,
+        qty: prod.moq,
+      },
+    ]);
+    setSelectedAddId('');
+  };
+
+  const executeSubmitBulkOrder = async (activeUser: User) => {
+    const chosen = lines.filter((l) => l.checked && l.qty > 0);
+    if (chosen.length === 0) {
+      setErrorMsg('Please select at least one product and specify a valid quantity.');
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg(null);
+    setSubmitMsg(null);
+    try {
+      const created = await submitBulkOrder({
+        lines: chosen.map((l) => ({ id: l.id, qty: l.qty })),
+        items: chosen.map((l) => `${l.name} (${l.qty} units)`).join(', '),
+        total: estimatedTotal,
+        city: city.trim() || 'Bengaluru',
+        quoteRef: quoteRef.trim() || 'Direct Request',
+        client: activeUser.displayName || 'Aarav Ventures',
+      });
+      setSubmitMsg(`Bulk order ${created.id} submitted for processing.`);
+      setQuoteRef('');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to submit bulk order');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const chosen = lines.filter((l) => l.checked && l.qty > 0);
@@ -88,32 +156,28 @@ export function BulkOrdersPage() {
     }
 
     if (!user) {
-      setErrorMsg('Please sign in to your customer account before submitting a bulk order.');
-      return;
-    }
-    if (!user.emailVerified) {
-      setErrorMsg('Please verify your email address in your Customer Dashboard first.');
+      setErrorMsg(null);
+      openAuthModal({
+        tab: 'login',
+        reason: 'Sign in or create an account to place and track your corporate bulk order.',
+        redirectTo: '/orders',
+        onAuthenticated: async (signedInUser) => {
+          if (signedInUser.emailVerified) {
+            await executeSubmitBulkOrder(signedInUser);
+          } else {
+            setErrorMsg('Please verify your email address before submitting a bulk order.');
+          }
+        },
+      });
       return;
     }
 
-    setSubmitting(true);
-    setErrorMsg(null);
-    setSubmitMsg(null);
-    try {
-      const created = await submitBulkOrder({
-        items: chosen.map((l) => `${l.name} (${l.qty} units)`).join(', '),
-        total: estimatedTotal,
-        city: city.trim() || 'Bengaluru',
-        quoteRef: quoteRef.trim() || 'Direct Request',
-        client: user?.displayName || 'Aarav Ventures',
-      });
-      setSubmitMsg(`Bulk order ${created.id} saved to Cloud Firestore.`);
-      setQuoteRef('');
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to submit bulk order');
-    } finally {
-      setSubmitting(false);
+    if (!user.emailVerified && !isEvaluator) {
+      setErrorMsg('Please verify your email address before submitting a bulk order.');
+      return;
     }
+
+    await executeSubmitBulkOrder(user);
   };
 
   const handleSeedSamples = async () => {
@@ -143,10 +207,20 @@ export function BulkOrdersPage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate(isAdmin ? '/admin' : '/dashboard')}
+            onClick={() => {
+              if (!user) {
+                openAuthModal({
+                  tab: 'login',
+                  reason: 'Sign in to view your Customer Dashboard.',
+                  redirectTo: '/dashboard',
+                });
+              } else {
+                navigate(isAdmin || isEvaluator ? '/admin' : '/dashboard');
+              }
+            }}
             className="font-label text-label-lg text-on-surface border-b border-on-surface pb-gutter-xs hover:text-primary hover:border-primary whitespace-nowrap self-start sm:self-auto"
           >
-            {isAdmin ? 'Admin Dashboard' : 'Customer Dashboard'}
+            {isAdmin || isEvaluator ? 'Admin Dashboard' : 'Customer Dashboard'}
           </button>
         </div>
       </section>
@@ -178,14 +252,14 @@ export function BulkOrdersPage() {
                   key={line.id}
                   className="bg-surface border border-outline-variant rounded-sm p-gutter-sm flex items-center justify-between gap-gutter-sm"
                 >
-                  <label className="flex items-center gap-gutter-sm cursor-pointer">
+                  <label className="flex items-center gap-gutter-sm cursor-pointer min-w-0">
                     <input
                       type="checkbox"
                       checked={line.checked}
                       onChange={() => toggleLine(line.id)}
-                      className="accent-primary rounded-sm"
+                      className="accent-primary rounded-sm shrink-0"
                     />
-                    <span className="font-body text-body-sm text-on-surface">
+                    <span className="font-body text-body-sm text-on-surface truncate">
                       {line.name} (₹{line.price.toLocaleString('en-IN')})
                     </span>
                   </label>
@@ -194,11 +268,36 @@ export function BulkOrdersPage() {
                     min={line.moq}
                     value={line.qty}
                     onChange={(e) => updateLineQty(line.id, Number(e.target.value))}
+                    onBlur={() => clampLineQty(line.id, line.moq)}
                     aria-label={`Quantity for ${line.name}`}
-                    className="w-20 px-gutter-sm py-1 bg-surface-container-low border border-outline-variant rounded-sm font-mono text-mono-sm tabular-nums text-on-surface"
+                    className="w-20 px-gutter-sm py-1 bg-surface-container-low border border-outline-variant rounded-sm font-mono text-mono-sm tabular-nums text-on-surface shrink-0"
                   />
                 </div>
               ))}
+
+              {availableToAdd.length > 0 && (
+                <div className="flex items-center gap-gutter-xs pt-1">
+                  <select
+                    aria-label="Add another product from catalogue"
+                    value={selectedAddId || availableToAdd[0].id}
+                    onChange={(e) => setSelectedAddId(e.target.value)}
+                    className="flex-1 min-w-0 px-gutter-sm py-1.5 bg-surface border border-outline-variant rounded-sm font-body text-body-sm text-on-surface"
+                  >
+                    {availableToAdd.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} (₹{p.price.toLocaleString('en-IN')} · MOQ {p.moq})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleAddProductLine}
+                    className="px-gutter-md py-1.5 border border-secondary text-secondary rounded-sm font-label text-label-sm hover:bg-secondary hover:text-on-secondary whitespace-nowrap shrink-0"
+                  >
+                    + Add Product
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
@@ -287,17 +386,53 @@ export function BulkOrdersPage() {
                 <div className="flex flex-wrap gap-gutter-sm">
                   <button
                     type="button"
-                    onClick={() => navigate('/login')}
+                    onClick={() =>
+                      openAuthModal({
+                        tab: 'login',
+                        reason: 'Sign in to track your personal bulk orders and fulfillment status.',
+                        redirectTo: '/orders',
+                      })
+                    }
                     className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-lg hover:bg-on-primary-container"
                   >
-                    Customer Sign In
+                    Sign In to Track Orders
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate('/register')}
+                    onClick={() =>
+                      openAuthModal({
+                        tab: 'signup',
+                        reason: 'Create an account to place and track corporate bulk orders.',
+                        redirectTo: '/orders',
+                      })
+                    }
                     className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm border border-secondary text-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary"
                   >
                     Create Account
+                  </button>
+                </div>
+              </div>
+            ) : !user.emailVerified && !isEvaluator && orders.length === 0 ? (
+              <div className="bg-primary-container text-on-primary-container border border-primary rounded-sm p-gutter-xl flex flex-col items-start gap-gutter-md">
+                <h3 className="font-headline text-headline-md">Email Verification Required</h3>
+                <p className="font-body text-body-sm text-pretty">
+                  Verify {user.email} to unlock placing bulk orders and loading corporate tracking
+                  records.
+                </p>
+                <div className="flex flex-wrap gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => void refreshCurrentUser()}
+                    className="px-gutter-md py-gutter-xs bg-primary text-on-primary rounded-sm font-label text-label-md"
+                  >
+                    Refresh Status
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard')}
+                    className="px-gutter-md py-gutter-xs border border-on-primary-container rounded-sm font-label text-label-md"
+                  >
+                    Verify on Dashboard
                   </button>
                 </div>
               </div>
@@ -307,17 +442,28 @@ export function BulkOrdersPage() {
                   No bulk orders yet
                 </h3>
                 <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-                  Submit a new bulk order on the left, or load 4 sample corporate orders to explore
-                  tracking and admin fulfillment workflows.
+                  Submit your first bulk order request using the form on the left, or explore our
+                  catalogue to select handcrafted collections.
                 </p>
-                <button
-                  type="button"
-                  disabled={seeding}
-                  onClick={handleSeedSamples}
-                  className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
-                >
-                  {seeding ? 'Loading Sample Orders...' : 'Load Sample Corporate Orders (4)'}
-                </button>
+                <div className="flex flex-wrap gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/shop')}
+                    className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded-sm font-label text-label-md hover:bg-on-primary-container"
+                  >
+                    Browse Catalogue
+                  </button>
+                  {(isAdmin || isEvaluator) && (
+                    <button
+                      type="button"
+                      disabled={seeding}
+                      onClick={handleSeedSamples}
+                      className="inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
+                    >
+                      {seeding ? 'Loading Sample Orders...' : 'Load Sample Corporate Orders (4)'}
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex flex-col gap-gutter-md">

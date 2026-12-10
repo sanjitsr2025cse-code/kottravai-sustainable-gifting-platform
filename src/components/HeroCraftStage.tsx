@@ -4,6 +4,7 @@ import { STITCH_IMAGES, type ProductCategory } from '../data/catalogue';
 
 interface CraftChapter {
   id: string;
+  label: string;
   category: ProductCategory;
   ctaLabel: string;
   mainImg: string;
@@ -17,6 +18,7 @@ interface CraftChapter {
 const CRAFT_CHAPTERS: CraftChapter[] = [
   {
     id: 'cane-fiber',
+    label: 'Woven & Cane',
     category: 'Textiles',
     ctaLabel: 'Browse Woven & Handloom',
     mainImg: STITCH_IMAGES.heroArtisanMain,
@@ -28,6 +30,7 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'terracotta',
+    label: 'Terracotta',
     category: 'Home & Living',
     ctaLabel: 'Browse Terracotta Ware',
     mainImg: STITCH_IMAGES.heroTileCraft,
@@ -39,6 +42,7 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'coconut-shell',
+    label: 'Coconut Shell',
     category: 'Eco Essentials',
     ctaLabel: 'Browse Coconut Craft',
     mainImg: STITCH_IMAGES.coconutShellCups,
@@ -50,6 +54,7 @@ const CRAFT_CHAPTERS: CraftChapter[] = [
   },
   {
     id: 'hampers',
+    label: 'Corporate Hampers',
     category: 'Corporate Gifts',
     ctaLabel: 'Browse Corporate Hampers',
     mainImg: STITCH_IMAGES.heroTileHamper,
@@ -92,7 +97,7 @@ function HeroCrossfadeFrame({
             src={slide.src}
             alt={slide.alt}
             aria-hidden={!isActive}
-            loading="eager"
+            loading={idx === 0 || isActive || isPrev ? 'eager' : 'lazy'}
             fetchPriority={idx === 0 ? 'high' : 'low'}
             decoding="async"
             initial={false}
@@ -170,6 +175,13 @@ export function HeroCraftStage({
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion]);
 
+  const selectChapter = (idx: number) => {
+    setSlideState((prev) => ({
+      prevIdx: prev.activeIdx,
+      activeIdx: idx,
+    }));
+  };
+
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
     const rect = stageRef.current?.getBoundingClientRect();
@@ -223,7 +235,7 @@ export function HeroCraftStage({
               onClick={onExploreRecommendations}
               className="inline-flex items-center justify-center px-gutter-lg py-gutter-md bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary hover:text-on-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary whitespace-nowrap"
             >
-              Corporate Gifting
+              Gift Finder
             </button>
           </div>
         </motion.div>
@@ -294,6 +306,29 @@ export function HeroCraftStage({
               </div>
             </button>
           </motion.div>
+
+          {/* Chapter Switcher */}
+          <div className="col-span-12 flex flex-wrap items-center gap-gutter-xs pt-gutter-xs" role="tablist" aria-label="Craft chapters">
+            {CRAFT_CHAPTERS.map((item, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => selectChapter(idx)}
+                  className={`px-gutter-sm py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change whitespace-nowrap ${
+                    active
+                      ? 'bg-secondary text-on-secondary'
+                      : 'bg-surface-container-low text-on-surface-variant border border-outline-variant hover:text-on-surface'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
       </div>
     </section>

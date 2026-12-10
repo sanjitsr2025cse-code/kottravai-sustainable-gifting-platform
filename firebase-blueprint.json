@@ -23,7 +23,7 @@
         },
         "role": {
           "type": "string",
-          "enum": ["customer", "admin"],
+          "enum": ["customer", "evaluator", "admin"],
           "maxLength": 16
         },
         "companyName": {
@@ -56,6 +56,29 @@
     "AdminRole": {
       "title": "AdminRole",
       "description": "Authorized Kottravai corporate operations admin record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "EvaluatorRole": {
+      "title": "EvaluatorRole",
+      "description": "Authorized Kottravai evaluator demo account record managed by primary administrators.",
       "type": "object",
       "properties": {
         "uid": {
@@ -394,6 +417,10 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminRole" },
       "description": "Corporate operations admin registry."
+    },
+    "/evaluators/{evaluatorId}": {
+      "schema": { "$ref": "#/entities/EvaluatorRole" },
+      "description": "Evaluator demo account registry managed by primary administrators."
     },
     "/products/{productId}": {
       "schema": { "$ref": "#/entities/CatalogueProduct" },

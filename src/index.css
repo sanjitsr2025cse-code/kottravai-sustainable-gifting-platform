@@ -26,6 +26,14 @@
   --color-outline-variant: #D7C4A8;
   --color-error: #BA1A1A;
   --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+  --color-success: #2E5A36;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E2EFE4;
+  --color-on-success-container: #132A18;
+  --color-warning-container: #F5E6D0;
+  --color-on-warning-container: #4A2E08;
 
   --radius-none: 0px;
   --radius-sm: 2px;

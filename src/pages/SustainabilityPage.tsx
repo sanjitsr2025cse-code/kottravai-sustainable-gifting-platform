@@ -85,8 +85,8 @@ export function SustainabilityPage() {
           <div className="lg:col-span-6 rounded-sm overflow-hidden bg-surface-container">
             <div className="aspect-[4/3] overflow-hidden">
               <SafeImage
-                src={STITCH_IMAGES.catEcoEssentials}
-                alt="Bamboo deskware and handmade cotton-rag paper journal"
+                src={STITCH_IMAGES.corkBrassDeskKit}
+                alt="Natural cork hardcover notebook, solid brass pen, and mango wood desk organizer"
                 className="w-full h-full object-cover"
               />
             </div>
