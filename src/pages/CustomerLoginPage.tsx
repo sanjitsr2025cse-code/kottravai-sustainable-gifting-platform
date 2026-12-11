@@ -145,36 +145,41 @@ export function CustomerLoginPage() {
             <div className="flex-1 h-px bg-outline-variant" />
           </div>
 
-          <button
-            type="button"
-            disabled={authBusy || submitting || googleSubmitting}
-            onClick={() => void handleGoogleSignIn()}
-            className="w-full inline-flex items-center justify-center px-gutter-lg py-gutter-sm bg-transparent text-secondary border border-secondary rounded-sm font-label text-label-lg hover:bg-secondary hover:text-on-secondary disabled:opacity-60"
-          >
-            {googleSubmitting ? 'Connecting to Google...' : 'Sign In with Google'}
-          </button>
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              disabled={authBusy || submitting || googleSubmitting}
+              onClick={() => void handleGoogleSignIn()}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-gutter-lg py-gutter-sm bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-md hover:bg-surface-container transition-colors duration-state-change disabled:opacity-60"
+            >
+              <span>{googleSubmitting ? 'Connecting to Google...' : 'Sign In with Google'}</span>
+            </button>
 
-          <div className="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs font-body text-body-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-on-surface-variant">New corporate buyer?</span>
-              <button
-                type="button"
-                onClick={() => navigate('/register')}
-                className="font-label text-label-md text-primary hover:underline"
+            <button
+              type="button"
+              disabled={authBusy || submitting || googleSubmitting}
+              onClick={() => navigate('/admin/login')}
+              className="w-full inline-flex items-center justify-center gap-2.5 px-gutter-lg py-gutter-sm bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-md hover:bg-surface-container transition-colors duration-state-change disabled:opacity-60"
+            >
+              <span
+                className="material-symbols-outlined text-title-md text-primary"
+                aria-hidden="true"
               >
-                Create Account
-              </button>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-on-surface-variant">Kottravai Operations Team?</span>
-              <button
-                type="button"
-                onClick={() => navigate('/admin/login')}
-                className="font-label text-label-md text-secondary hover:underline"
-              >
-                Administrator Login
-              </button>
-            </div>
+                admin_panel_settings
+              </span>
+              <span>Sign In as Admin</span>
+            </button>
+          </div>
+
+          <div className="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-body text-body-sm">
+            <span className="text-on-surface-variant">New corporate buyer?</span>
+            <button
+              type="button"
+              onClick={() => navigate('/register')}
+              className="font-label text-label-md text-primary hover:underline"
+            >
+              Create Account
+            </button>
           </div>
         </div>
       </div>

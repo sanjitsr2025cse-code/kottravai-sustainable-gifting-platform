@@ -443,15 +443,35 @@ export function AuthModal() {
                       <div className="flex-1 h-px bg-outline-variant" />
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleGoogleAuth()}
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-md hover:bg-surface-container transition-colors duration-state-change disabled:opacity-60"
-                    >
-                      <GoogleMark />
-                      <span>{googleBusy ? 'Connecting to Google...' : 'Sign In with Google'}</span>
-                    </button>
+                    <div className="flex flex-col gap-2.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleGoogleAuth()}
+                        className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-md hover:bg-surface-container transition-colors duration-state-change disabled:opacity-60"
+                      >
+                        <GoogleMark />
+                        <span>{googleBusy ? 'Connecting to Google...' : 'Sign In with Google'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          closeAuthModal(false);
+                          navigate('/admin/login');
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-surface text-on-surface border border-outline-variant rounded-sm font-label text-label-md hover:bg-surface-container transition-colors duration-state-change disabled:opacity-60"
+                      >
+                        <span
+                          className="material-symbols-outlined text-title-md text-primary"
+                          aria-hidden="true"
+                        >
+                          admin_panel_settings
+                        </span>
+                        <span>Sign In as Admin</span>
+                      </button>
+                    </div>
                   </div>
                 )}
 
